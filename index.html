@@ -1,0 +1,1734 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>PDF to MCQ Tool — AI (Gemini + Groq)</title>
+<meta name="description" content="Turn any PDF into exam-ready MCQs with free AI. Text PDFs use Groq, scanned PDFs use Gemini vision — no card required.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<style>
+:root{
+--bg:#F4F5FA; --surface:#FFFFFF; --surface2:#EEF0FF; --ink:#14182B; --muted:#5B6376;
+--line:#DFE3EF; --primary:#4F46E5; --primary-ink:#3730A3; --primary-soft:#ECEAFF;
+--amber:#B45309; --amber-bg:#FEF3C7; --green:#15803D; --green-bg:#DCFCE7;
+--red:#DC2626; --red-bg:#FEE2E2; --radius:18px; --bottom-padding:0px;
+}
+@media (prefers-color-scheme: dark){
+:root{
+--bg:#0E1120; --surface:#191D31; --surface2:#20263F; --ink:#EFF1FF; --muted:#A3AAC2;
+--line:#2B3050; --primary:#818CF8; --primary-ink:#C7CBFF; --primary-soft:#252A4D;
+--amber:#FBBF24; --amber-bg:#3A2E10; --green:#4ADE80; --green-bg:#123524;
+--red:#F87171; --red-bg:#3D1A1A;
+}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+margin:0; background:var(--bg); color:var(--ink);
+font-family:"Plus Jakarta Sans","Noto Sans Devanagari",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+-webkit-tap-highlight-color:transparent;
+}
+button,select,input,textarea{font-family:inherit}
+button,select{min-height:44px}
+a{color:var(--primary-ink); font-weight:700}
+.wrap{max-width:880px; margin:0 auto; padding:20px 16px 56px}
+.hero{padding:14px 2px 6px}
+.hero h1{font-size:clamp(28px,6vw,42px); line-height:1.12; margin:0 0 10px; letter-spacing:-.02em; font-weight:800}
+.hero h1 em{font-style:normal; color:var(--primary)}
+.hero p{margin:0; color:var(--muted); font-size:16px; line-height:1.65; max-width:640px}
+.hero p strong{color:var(--ink)}
+.ai-badge{display:inline-flex; align-items:center; gap:7px; background:var(--primary-soft); color:var(--primary-ink);
+font-size:13px; font-weight:800; border-radius:999px; padding:7px 13px; margin-bottom:14px}
+.steps{display:flex; gap:8px; flex-wrap:wrap; margin:18px 0 4px}
+.step{display:flex; align-items:center; gap:8px; background:var(--surface); border:1px solid var(--line); border-radius:999px; padding:7px 13px 7px 8px; font-size:13.5px; font-weight:600}
+.step b{width:24px; height:24px; border-radius:50%; background:var(--primary-soft); color:var(--primary-ink); display:grid; place-items:center; font-size:12.5px; font-family:"IBM Plex Mono",monospace}
+.step.done b{background:var(--green-bg); color:var(--green)}
+.card{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:20px; margin-top:16px}
+.card h2{margin:0 0 4px; font-size:19px; letter-spacing:-.01em}
+.card .sub{margin:0 0 14px; color:var(--muted); font-size:14px; line-height:1.6}
+.key-row{display:flex; gap:10px; flex-wrap:wrap}
+.key-row input[type="password"], .key-row input[type="text"]{
+flex:1 1 240px; min-height:52px; border:1.5px solid var(--line); border-radius:12px; padding:12px 14px;
+font-size:15px; background:var(--bg); color:var(--ink); font-family:"IBM Plex Mono",monospace;
+}
+.key-row input:focus{outline:none; border-color:var(--primary)}
+select{width:100%; max-width:100%; min-height:52px; border:1.5px solid var(--line); border-radius:12px; padding:10px 12px; background:var(--bg); color:var(--ink); font-size:14.5px; font-weight:600}
+.note{font-size:13.5px; color:var(--muted); line-height:1.65; margin-top:12px}
+.note b{color:var(--ink)}
+.dropzone{border:2px dashed var(--line); border-radius:14px; padding:28px 16px; text-align:center; cursor:pointer; transition:border-color .15s, background .15s; background:var(--bg)}
+.dropzone:hover,.dropzone.drag{border-color:var(--primary); background:var(--primary-soft)}
+.dropzone .big{font-size:17px; font-weight:700; margin:10px 0 4px}
+.dropzone .small{color:var(--muted); font-size:13.5px; line-height:1.55}
+.dz-icon{width:52px; height:52px; margin:0 auto; border-radius:14px; background:var(--primary-soft); display:grid; place-items:center; color:var(--primary)}
+.file-chip{display:none; align-items:center; gap:10px; background:var(--surface2); border-radius:12px; padding:12px 14px; margin-top:14px; font-size:14px}
+.file-chip.show{display:flex}
+.file-chip .fname{font-weight:700; word-break:break-all; flex:1}
+.file-chip .fmeta{color:var(--muted); font-size:12.5px; font-family:"IBM Plex Mono",monospace; white-space:nowrap}
+.link-btn{background:none; border:none; color:var(--primary); font-weight:700; cursor:pointer; font-size:14px; padding:10px 6px; min-height:44px}
+.or-row{display:flex; align-items:center; gap:12px; margin:18px 0 12px; color:var(--muted); font-size:12.5px; font-weight:700; letter-spacing:.08em}
+.or-row::before,.or-row::after{content:""; flex:1; height:1px; background:var(--line)}
+textarea{width:100%; min-height:110px; border:1.5px solid var(--line); border-radius:12px; padding:13px 14px; font-size:15px; line-height:1.65; background:var(--bg); color:var(--ink); resize:vertical}
+textarea:focus{outline:none; border-color:var(--primary)}
+.row-actions{display:flex; gap:10px; flex-wrap:wrap; margin-top:12px}
+.btn{border:none; cursor:pointer; border-radius:12px; font-weight:700; font-size:15px; padding:12px 20px; min-height:48px; display:inline-flex; align-items:center; justify-content:center; gap:8px; text-decoration:none}
+.btn-primary{background:var(--primary); color:#fff}
+@media (prefers-color-scheme: dark){ .btn-primary{color:#12142A} }
+.btn-primary:disabled{opacity:.45; cursor:not-allowed}
+.btn-ghost{background:var(--surface); color:var(--ink); border:1.5px solid var(--line)}
+.btn-soft{background:var(--primary-soft); color:var(--primary-ink)}
+.btn-big{width:100%; font-size:16.5px; padding:15px 20px; border-radius:14px}
+.stats{display:none; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:14px}
+.stats.show{display:grid}
+.stat{background:var(--bg); border:1px solid var(--line); border-radius:12px; padding:12px 8px; text-align:center}
+.stat .num{font-family:"IBM Plex Mono",monospace; font-size:19px; font-weight:600}
+.stat .lbl{font-size:11.5px; color:var(--muted); font-weight:600; margin-top:2px}
+.status{font-size:14px; margin-top:12px; line-height:1.6; display:none}
+.status.show{display:block}
+.status.err{color:var(--red); font-weight:600}
+.status.ok{color:var(--green); font-weight:600}
+.status.info{color:var(--muted)}
+.progress{height:8px; background:var(--line); border-radius:99px; overflow:hidden; margin-top:10px; display:none}
+.progress.show{display:block}
+.progress i{display:block; height:100%; width:0%; background:var(--primary); border-radius:99px; transition:width .25s}
+.progress.indet i{width:38%; animation:slide 1.2s ease-in-out infinite alternate}
+@keyframes slide{from{margin-left:0} to{margin-left:62%}}
+@media (prefers-reduced-motion: reduce){ .progress.indet i{animation:none} html{scroll-behavior:auto} }
+.setting{margin-top:18px}
+.setting:first-of-type{margin-top:6px}
+.setting .lab{font-size:13px; font-weight:800; letter-spacing:.06em; color:var(--muted); margin-bottom:9px}
+.pills{display:flex; gap:8px; flex-wrap:wrap}
+.pill{border:1.5px solid var(--line); background:var(--surface); color:var(--ink); border-radius:999px; padding:10px 18px; font-size:15px; font-weight:700; cursor:pointer; min-height:44px}
+.pill[aria-pressed="true"]{background:var(--primary); border-color:var(--primary); color:#fff}
+@media (prefers-color-scheme: dark){ .pill[aria-pressed="true"]{color:#12142A} }
+.pill .hint{font-weight:500; opacity:.75; font-size:12.5px}
+input[type="range"]{width:100%; accent-color:var(--primary); height:44px}
+.range-row{display:flex; align-items:center; gap:14px}
+.range-num{font-family:"IBM Plex Mono",monospace; font-size:22px; font-weight:600; min-width:52px; text-align:center; background:var(--surface2); border-radius:10px; padding:6px 0}
+#quizCard{display:none} #quizCard.show{display:block}
+.quiz-top{display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap}
+.qcount{font-family:"IBM Plex Mono",monospace; font-weight:600; font-size:14px; color:var(--muted)}
+.score-chip{background:var(--amber-bg); color:var(--amber); font-weight:800; font-size:13.5px; border-radius:999px; padding:7px 13px}
+.qbar{height:8px; background:var(--line); border-radius:99px; overflow:hidden; margin:14px 0 20px}
+.qbar i{display:block; height:100%; background:var(--primary); border-radius:99px; transition:width .3s}
+.qtype{font-size:12px; font-weight:800; letter-spacing:.07em; color:var(--primary); margin-bottom:8px}
+.qtext{font-size:19px; line-height:1.6; font-weight:600; margin:0 0 18px}
+.opts{display:grid; gap:10px}
+.opt{text-align:left; border:1.5px solid var(--line); background:var(--surface); color:var(--ink); border-radius:13px; padding:14px 15px; font-size:15.5px; line-height:1.55; cursor:pointer; display:flex; gap:12px; align-items:flex-start; min-height:52px; width:100%}
+.opt .letter{flex:none; width:28px; height:28px; border-radius:8px; background:var(--bg); border:1px solid var(--line); display:grid; place-items:center; font-weight:800; font-size:13.5px; font-family:"IBM Plex Mono",monospace; margin-top:1px}
+.opt.selected{border-color:var(--primary); background:var(--primary-soft)}
+.opt.correct{border-color:var(--green); background:var(--green-bg)}
+.opt.correct .letter{background:var(--green); color:#fff; border-color:var(--green)}
+.opt.wrong{border-color:var(--red); background:var(--red-bg)}
+.opt.wrong .letter{background:var(--red); color:#fff; border-color:var(--red)}
+.opt:disabled{cursor:default; opacity:1}
+.explain{display:none; margin-top:14px; border-radius:12px; padding:13px 15px; font-size:14.5px; line-height:1.65; background:var(--bg); border:1px solid var(--line)}
+.explain.show{display:block}
+.explain b{color:var(--primary-ink)}
+.quiz-nav{display:flex; gap:10px; margin-top:20px}
+.quiz-nav .btn{flex:1}
+.dots{display:flex; gap:5px; flex-wrap:wrap; margin-top:18px}
+.dot{width:34px; height:34px; min-height:34px; border-radius:9px; border:1.5px solid var(--line); background:var(--surface); font-size:12.5px; font-weight:700; cursor:pointer; font-family:"IBM Plex Mono",monospace; color:var(--muted); padding:0}
+.dot.cur{border-color:var(--primary); color:var(--primary-ink); background:var(--primary-soft)}
+.dot.right{background:var(--green-bg); border-color:var(--green); color:var(--green)}
+.dot.bad{background:var(--red-bg); border-color:var(--red); color:var(--red)}
+.dot.answered{border-color:var(--primary); color:var(--primary-ink)}
+#resultCard{display:none; text-align:center} #resultCard.show{display:block}
+.big-score{font-family:"IBM Plex Mono",monospace; font-size:56px; font-weight:600; line-height:1; margin:8px 0 4px}
+.big-score small{font-size:24px; color:var(--muted)}
+.result-msg{color:var(--muted); font-size:15.5px; line-height:1.65; max-width:480px; margin:6px auto 0}
+#reviewCard{display:none} #reviewCard.show{display:block}
+.rev-item{border:1px solid var(--line); border-radius:13px; padding:15px 16px; margin-top:12px; background:var(--surface)}
+.rev-item .rq{font-weight:700; font-size:15.5px; line-height:1.6; margin:0 0 8px}
+.rev-item p{margin:4px 0; font-size:14.5px; line-height:1.6}
+.rev-item .yours.bad{color:var(--red); font-weight:600}
+.rev-item .yours.good{color:var(--green); font-weight:600}
+.rev-item .right-ans{color:var(--green); font-weight:600}
+.rev-item .src{color:var(--muted); font-size:13.5px}
+.grid2{display:grid; grid-template-columns:1fr 1fr; gap:16px}
+@media (max-width:640px){ .grid2{grid-template-columns:1fr} .stats{grid-template-columns:repeat(3,1fr)} }
+.need-list{list-style:none; margin:0; padding:0; display:grid; gap:12px}
+.need-list li{display:flex; gap:11px; font-size:14.5px; line-height:1.6}
+.need-list .n{flex:none; width:26px; height:26px; border-radius:8px; background:var(--primary-soft); color:var(--primary-ink); display:grid; place-items:center; font-weight:800; font-size:13px; font-family:"IBM Plex Mono",monospace}
+.need-list b{display:block; font-size:15px}
+.need-list span{color:var(--muted)}
+.tips{margin:0; padding-left:19px; color:var(--muted); font-size:14.5px; line-height:1.8}
+.tips b{color:var(--ink)}
+footer{color:var(--muted); font-size:13px; text-align:center; margin-top:26px; line-height:1.65}
+.topbar{position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:1px solid var(--line)}
+.topbar-inner{max-width:880px;margin:0 auto;padding:11px 16px;display:flex;align-items:center;gap:14px}
+.logo{font-weight:800;font-size:19px;letter-spacing:-.02em;text-decoration:none;color:var(--ink)}
+.logo span{color:var(--primary)}
+.topnav{margin-left:auto;display:flex;gap:2px;align-items:center}
+.topnav a{font-size:14px;font-weight:600;color:var(--muted);text-decoration:none;padding:8px 10px;border-radius:8px}
+.topnav a:hover{color:var(--ink);background:var(--surface2)}
+.topnav a.cta{background:var(--primary);color:#fff}
+@media (prefers-color-scheme: dark){.topnav a.cta{color:#12142A}}
+@media (max-width:560px){.topnav a:not(.cta){display:none}}
+.features{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:640px){.features{grid-template-columns:1fr}}
+.feat{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--bg)}
+.feat h3{margin:0 0 6px;font-size:15.5px}
+.feat p{margin:0;color:var(--muted);font-size:14px;line-height:1.6}
+details.faq{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-top:10px;background:var(--bg)}
+details.faq summary{font-weight:700;cursor:pointer;font-size:15px}
+details.faq p{color:var(--muted);font-size:14.5px;line-height:1.65;margin:10px 0 0}
+</style>
+</head>
+<body id="top">
+<header class="topbar"><div class="topbar-inner"><a class="logo" href="#top">PDF<span>2</span>MCQ</a><nav class="topnav"><a href="#features">Features</a><a href="#how">How it works</a><a href="#faq">FAQ</a><a class="cta" href="#keyCard">Get started</a></nav></div></header>
+<div class="wrap">
+<header class="hero">
+<div class="ai-badge">
+<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8z"/><path d="M19 15l.9 3.1L23 19l-3.1.9L19 23l-.9-3.1L15 19l3.1-.9z"/></svg>
+AI VERSION · GEMINI + GROQ
+</div>
+<h1>Upload a PDF, get a <em>ready-made MCQ test.</em></h1>
+<p>Turn any PDF into exam-ready multiple-choice questions. <strong>Text PDFs go to Groq first</strong> for fast results. <strong>Scanned or photo PDFs — and PDFs with broken Hindi text — go straight to Gemini</strong>, which reads the pages directly, so slow OCR is skipped. Add your <strong>free API keys</strong>, upload a PDF, and the tool routes it automatically.</p>
+<div class="steps">
+<div class="step" id="step1"><b>1</b> Add API keys</div>
+<div class="step" id="step2"><b>2</b> Upload a PDF</div>
+<div class="step" id="step3"><b>3</b> Take the test &amp; see your score</div>
+</div>
+</header>
+<section class="card" id="keyCard">
+<h2>1 · Add your free AI keys — routing is automatic</h2>
+<p class="sub">Keys are free — no card required. <b>Enter each key once; it is saved in this browser only.</b> <b>Add both keys</b> and the tool decides automatically: <b>text PDF → Groq first (fast)</b>, <b>scanned / OCR-needed PDF → straight to Gemini (OCR skipped)</b>. If one provider fails, the other is the backup. You can also switch providers manually below. Keys never leave your device.</p>
+<div class="pills" id="providerPills" role="group" aria-label="AI provider">
+<button class="pill" data-provider="groq" aria-pressed="true" type="button">Groq <span class="hint">· text PDFs first, fast</span></button>
+<button class="pill" data-provider="gemini" aria-pressed="false" type="button">Gemini <span class="hint">· scanned / OCR-needed PDFs</span></button>
+</div>
+<div id="geminiPanel" style="margin-top:16px; display:none">
+<div class="key-row">
+<input type="password" id="apiKey" placeholder="Paste your Gemini API key here" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Gemini API key">
+<button class="btn btn-ghost" id="toggleKey" type="button">Show</button>
+<button class="btn btn-soft" id="testKey" type="button">Check key</button>
+<button class="btn btn-ghost" id="forgetKey" type="button" style="display:none">Remove saved key</button>
+</div>
+<div class="status" id="keyStatus" role="status"></div>
+<p class="note">
+<b>Where do I get a Gemini key?</b>
+Open <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> → sign in with your Google account → <b>Create API key</b> → copy it and paste it above. It takes about a minute.
+Never share your key — it is the key to your account.
+</p>
+<div class="setting">
+<div class="lab">GEMINI MODEL</div>
+<select id="modelSelect" aria-label="Gemini model">
+<option value="auto" selected>Auto — best model available on your key (recommended)</option>
+<option value="gemini-flash-latest">gemini-flash-latest</option>
+<option value="gemini-3-flash">gemini-3-flash</option>
+<option value="gemini-2.5-flash">gemini-2.5-flash</option>
+<option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite</option>
+</select>
+<p class="note" id="modelNote">Keep the model on <b>Auto</b> — the tool finds the best model available on your key. If one model fails, the next available model is tried automatically.</p>
+</div>
+</div>
+<div id="groqPanel" style="margin-top:16px">
+<div class="key-row">
+<input type="password" id="groqApiKey" placeholder="Paste your Groq API key here (gsk_…)" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Groq API key">
+<button class="btn btn-ghost" id="toggleGroqKey" type="button">Show</button>
+<button class="btn btn-soft" id="testGroqKey" type="button">Check key</button>
+<button class="btn btn-ghost" id="forgetGroqKey" type="button" style="display:none">Remove saved key</button>
+</div>
+<div class="status" id="groqKeyStatus" role="status"></div>
+<p class="note">
+<b>Where do I get a Groq key?</b>
+Open <a href="https://console.groq.com/keys" target="_blank" rel="noopener">console.groq.com/keys</a> → create a free account (no card required) → <b>Create API Key</b> → copy it and paste it above.
+</p>
+<p class="note">Groq runs first for <b>text PDFs</b> (model: <b>GPT-OSS 120B</b>, backup 20B) — that is why it is fast. <b>Scanned/photo PDFs and PDFs with broken Hindi text are not sent to Groq; they are redirected straight to Gemini</b> and the slow scan (OCR) is skipped. Only if there is no Gemini key, or Gemini fails, does the backup use Groq Hindi/English scan (OCR) — which is slow.</p>
+</div>
+</section>
+<section class="card" id="sourceCard">
+<h2>2 · Upload a PDF</h2>
+<p class="sub">Hindi, English, scanned or photo PDFs all work — <b>even 30 pages</b>. On upload, the tool checks automatically: <b>clean text → Groq first (fast)</b>; <b>no text, or broken Hindi text (OCR-needed) → straight to Gemini</b> — OCR is skipped, so scanned PDFs are fast too. For scanned PDFs over 14 MB, photos of the first, middle and last pages are sent to Gemini.</p>
+<div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="Choose a PDF file">
+<div class="dz-icon" aria-hidden="true">
+<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M12 18v-6"/><path d="M9 15l3 3 3-3"/></svg>
+</div>
+<div class="big">Tap here to select a PDF</div>
+<div class="small">or drag &amp; drop a file here</div>
+</div>
+<input type="file" id="fileInput" accept="application/pdf,.pdf" hidden>
+<div class="file-chip" id="fileChip">
+<span class="fname" id="fileName">—</span>
+<span class="fmeta" id="fileMeta"></span>
+<button class="link-btn" id="removeFile" type="button">Remove</button>
+</div>
+<div class="progress" id="extractProgress"><i></i></div>
+<div class="status" id="extractStatus" role="status"></div>
+<div class="stats" id="docStats">
+<div class="stat"><div class="num" id="stPages">—</div><div class="lbl">PAGES</div></div>
+<div class="stat"><div class="num" id="stSize">—</div><div class="lbl">SIZE</div></div>
+<div class="stat"><div class="num" id="stMode">AI</div><div class="lbl">READING MODE</div></div>
+</div>
+<div class="setting">
+<div class="lab">SCAN LANGUAGE — BACKUP ONLY (OCR)</div>
+<div class="pills" id="scanLangPills" role="group" aria-label="Scan language">
+<button class="pill" data-scanlang="hin+eng" aria-pressed="true" type="button">Both <span class="hint">· Hindi + English</span></button>
+<button class="pill" data-scanlang="hin" aria-pressed="false" type="button">हिंदी <span class="hint">· Hindi only</span></button>
+<button class="pill" data-scanlang="eng" aria-pressed="false" type="button">English <span class="hint">· English only</span></button>
+</div>
+<p class="note">This is normally not used at all — <b>scanned / OCR-needed PDFs go straight to Gemini and OCR is skipped.</b> This setting only matters if there is no Gemini key, or Gemini fails, and the backup has to scan with Groq. Keep <b>Both</b> (Hindi + English) so mixed pages are read, but note that scanning is slow.</p>
+</div>
+<div class="or-row">OR</div>
+<textarea id="pasteBox" placeholder="No PDF? Paste your notes here — Hindi or English — and the AI will create MCQs from them."></textarea>
+<div class="row-actions">
+<button class="btn btn-soft" id="usePaste" type="button">Use pasted text</button>
+<button class="btn btn-ghost" id="loadSample" type="button">Try with demo text</button>
+</div>
+</section>
+<section class="card" id="settingsCard">
+<h2>3 · Set up your test</h2>
+<p class="sub">Choose how many MCQs, in which language and at which level — then press Generate. The AI may take 20–60 seconds.</p>
+<div class="setting">
+<div class="lab">HOW MANY MCQs?</div>
+<div class="pills" id="countPills">
+<button class="pill" data-count="10" aria-pressed="false" type="button">10</button>
+<button class="pill" data-count="20" aria-pressed="true" type="button">20</button>
+<button class="pill" data-count="30" aria-pressed="false" type="button">30</button>
+<button class="pill" data-count="40" aria-pressed="false" type="button">40</button>
+<button class="pill" data-count="50" aria-pressed="false" type="button">50</button>
+</div>
+<div class="range-row" style="margin-top:6px">
+<input type="range" id="countRange" min="5" max="50" step="1" value="20" aria-label="Number of MCQs">
+<div class="range-num" id="countNum">20</div>
+</div>
+</div>
+<div class="setting">
+<div class="lab">MCQ LANGUAGE</div>
+<div class="pills" id="langPills">
+<button class="pill" data-lang="auto" aria-pressed="true" type="button">Auto <span class="hint">· Same as PDF</span></button>
+<button class="pill" data-lang="hindi" aria-pressed="false" type="button">हिंदी</button>
+<button class="pill" data-lang="english" aria-pressed="false" type="button">English</button>
+</div>
+</div>
+<div class="setting">
+<div class="lab">DIFFICULTY</div>
+<div class="pills" id="diffPills">
+<button class="pill" data-diff="easy" aria-pressed="false" type="button">Easy <span class="hint">· basic facts</span></button>
+<button class="pill" data-diff="mixed" aria-pressed="true" type="button">Mixed <span class="hint">· like a board exam</span></button>
+<button class="pill" data-diff="hard" aria-pressed="false" type="button">Hard <span class="hint">· deep understanding</span></button>
+</div>
+</div>
+<div class="setting">
+<div class="lab">TEST MODE</div>
+<div class="pills" id="modePills">
+<button class="pill" data-mode="practice" aria-pressed="true" type="button">Practice <span class="hint">· instant answer + reason</span></button>
+<button class="pill" data-mode="exam" aria-pressed="false" type="button">Exam <span class="hint">· score at the end</span></button>
+</div>
+</div>
+<div style="margin-top:22px">
+<button class="btn btn-primary btn-big" id="generateBtn" type="button">Generate MCQs with AI</button>
+<div class="progress" id="genProgress"><i></i></div>
+<div class="status" id="genStatus" role="status"></div>
+</div>
+</section>
+<section class="card" id="quizCard">
+<div class="quiz-top">
+<span class="qcount" id="qCount">Question 1 / 20</span>
+<span class="score-chip" id="liveScore">Score: 0</span>
+</div>
+<div class="qbar"><i id="qBarFill" style="width:0%"></i></div>
+<div class="qtype" id="qType">MCQ</div>
+<p class="qtext" id="qText"></p>
+<div class="opts" id="qOpts"></div>
+<div class="explain" id="qExplain"></div>
+<div class="quiz-nav">
+<button class="btn btn-ghost" id="prevBtn" type="button">← Previous</button>
+<button class="btn btn-soft" id="nextBtn" type="button">Next →</button>
+<button class="btn btn-primary" id="submitBtn" type="button" style="display:none">View Result</button>
+</div>
+<div class="dots" id="qDots"></div>
+</section>
+<section class="card" id="resultCard">
+<div style="font-size:15px; font-weight:800; letter-spacing:.06em; color:var(--muted)">YOUR SCORE</div>
+<div class="big-score"><span id="scoreNum">0</span><small> / <span id="scoreTotal">20</span></small></div>
+<div style="font-family:'IBM Plex Mono',monospace; font-weight:600; font-size:18px" id="scorePct">0%</div>
+<p class="result-msg" id="scoreMsg"></p>
+<div class="row-actions" style="justify-content:center; margin-top:20px">
+<button class="btn btn-primary" id="reviewBtn" type="button">Review All Answers</button>
+<button class="btn btn-soft" id="retryBtn" type="button">Try Again (new order)</button>
+<button class="btn btn-soft" id="moreBtn" type="button">New MCQs from Same PDF</button>
+<button class="btn btn-ghost" id="downloadBtn" type="button">Download MCQs (.txt)</button>
+<button class="btn btn-ghost" id="newTestBtn" type="button">New PDF / Text</button>
+</div>
+</section>
+<section class="card" id="reviewCard">
+<h2>Answer Key &amp; Review</h2>
+<p class="sub">Each question shows the reason (explanation) for the correct answer — read it to fix your mistakes.</p>
+<div id="reviewList"></div>
+<div class="row-actions" style="margin-top:18px">
+<button class="btn btn-ghost" id="downloadBtn2" type="button">Download MCQs + Answer Key (.txt)</button>
+<button class="btn btn-soft" id="backTopBtn" type="button">Back to Top</button>
+</div>
+</section>
+<section class="card" id="features">
+<h2>Why use this tool?</h2>
+<p class="sub">Built for exam preparation — fast, free and private.</p>
+<div class="features">
+<div class="feat"><h3>Fast, automatic routing</h3><p>Text PDFs go to Groq first; scanned PDFs go straight to Gemini vision. Slow phone OCR is skipped in the normal path.</p></div>
+<div class="feat"><h3>Free API keys</h3><p>Works with free Gemini and Groq keys — no card required. Your keys stay in your browser only.</p></div>
+<div class="feat"><h3>Hindi &amp; English</h3><p>Create MCQs in Hindi (Devanagari), English, or automatically in your PDF's own language.</p></div>
+<div class="feat"><h3>Practice &amp; Exam modes</h3><p>Practise with instant answers and explanations, or take an exam-style test and review the full answer key.</p></div>
+</div>
+</section>
+<section class="card" id="how">
+<h2>How it works</h2>
+<p class="sub">Three steps — from PDF to test in under a minute.</p>
+<ul class="tips">
+<li><b>Add your free keys</b> — one Gemini key and one Groq key, saved only in this browser.</li>
+<li><b>Upload a PDF or paste text</b> — the tool detects scanned PDFs and routes them to Gemini; text PDFs go to Groq.</li>
+<li><b>Generate and practise</b> — choose 5–50 MCQs, a language and a difficulty, then take the test and download the answer key.</li>
+</ul>
+</section>
+<section class="card" id="faq">
+<h2>Frequently asked questions</h2>
+<details class="faq"><summary>Is this tool free?</summary><p>Yes. It uses the free tiers of Google Gemini (AI Studio) and Groq — neither needs a card. Usage counts against your own free quota.</p></details>
+<details class="faq"><summary>Why are scanned PDFs fast now?</summary><p>Scanned or photo PDFs go straight to Gemini vision, which reads the page images directly. The slow phone OCR step is skipped. A Gemini key is needed for this fast path.</p></details>
+<details class="faq"><summary>What happens if a provider fails?</summary><p>The other provider acts as the backup automatically, if its key is saved. If you see a quota error, wait a few minutes or switch providers.</p></details>
+<details class="faq"><summary>Are my PDF and keys private?</summary><p>This page has no server. Your PDF or text is sent directly to Groq or Google Gemini, depending on the routing, and your keys are stored only in this browser. Use “Remove saved key” to delete a key.</p></details>
+</section>
+<footer>When you press Generate, your PDF or text is sent directly to Groq (text PDFs) or Google Gemini (scanned / OCR-needed PDFs), depending on the routing — this page has no server. Both keys stay only in this browser; to remove one, press “Remove saved key” above.<br>PDF to MCQ Tool — free AI-powered exam practice.</footer>
+</div>
+<script>
+(function(){
+"use strict";
+if (window.pdfjsLib) {
+pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+}
+var $ = function(id){ return document.getElementById(id); };
+var MAX_INLINE_BYTES = 14 * 1024 * 1024;
+var MAX_FILE_BYTES = 60 * 1024 * 1024;
+var FALLBACK_MODELS = ["gemini-flash-latest", "gemini-3-flash", "gemini-2.5-flash", "gemini-2.5-flash-lite"];
+var GROQ_MODELS = ["openai/gpt-oss-120b", "openai/gpt-oss-20b"];
+var state = {
+sourceKind: "",
+sourceName: "",
+pdfBase64: "",
+pdfBytes: 0,
+pdfBuffer: null,
+pdfPageCount: 0,
+extractedText: "",
+pasteText: "",
+wantCount: 20,
+language: "auto",
+difficulty: "mixed",
+mode: "practice",
+questions: [],
+current: 0,
+answers: [],
+checked: [],
+generating: false,
+usedModel: "",
+provider: "groq",
+scanLang: "hin+eng",
+routeOverride: false,
+ocrText: "",
+ocrLang: "",
+genNote: ""
+};
+function shuffle(arr){
+var a = arr.slice();
+for (var i = a.length - 1; i > 0; i--){
+var j = Math.floor(Math.random() * (i + 1));
+var t = a[i]; a[i] = a[j]; a[j] = t;
+}
+return a;
+}
+function esc(s){
+return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+function setStatus(el, msg, kind){
+el.textContent = msg;
+el.className = "status show " + (kind || "info");
+}
+function clearStatus(el){ el.className = "status"; el.textContent = ""; }
+function getKey(){ return $("apiKey").value.trim(); }
+function getGroqKey(){ return $("groqApiKey").value.trim(); }
+function setGenNote(msg){
+state.genNote = msg;
+setStatus($("genStatus"), msg, "info");
+}
+function errText(err){
+if (err instanceof TypeError) return "Check your internet connection — the request did not reach the AI";
+return err && err.message ? err.message : "Something went wrong. Please try again.";
+}
+var KEY_STORAGE = "pdf-to-mcq-gemini-api-key";
+var GROQ_KEY_STORAGE = "pdf-to-mcq-groq-api-key";
+var PROVIDER_STORAGE = "pdf-to-mcq-provider";
+var storageWorks = true;
+var discoveredModels = [];
+var discoveredForKey = "";
+function refreshStep1(){
+if (getKey().length >= 20 || getGroqKey().length >= 20)
+$("step1").classList.add("done");
+else
+$("step1").classList.remove("done");
+}
+function saveKey(){
+var key = getKey();
+try {
+if (key.length >= 20) localStorage.setItem(KEY_STORAGE, key);
+else if (!key) localStorage.removeItem(KEY_STORAGE);
+} catch(e){ storageWorks = false; }
+$("forgetKey").style.display = key ? "" : "none";
+refreshStep1();
+}
+function saveGroqKey(){
+var key = getGroqKey();
+try {
+if (key.length >= 20) localStorage.setItem(GROQ_KEY_STORAGE, key);
+else if (!key) localStorage.removeItem(GROQ_KEY_STORAGE);
+} catch(e){ storageWorks = false; }
+$("forgetGroqKey").style.display = key ? "" : "none";
+refreshStep1();
+}
+function setProvider(provider, save){
+state.provider = provider === "groq" ? "groq" : "gemini";
+$("providerPills").querySelectorAll(".pill").forEach(function(p){
+p.setAttribute("aria-pressed", p.getAttribute("data-provider") === state.provider ? "true" : "false");
+});
+$("geminiPanel").style.display = state.provider === "gemini" ? "" : "none";
+$("groqPanel").style.display = state.provider === "groq" ? "" : "none";
+if (save){
+try { localStorage.setItem(PROVIDER_STORAGE, state.provider); } catch(e){}
+}
+}
+$("providerPills").addEventListener("click", function(e){
+var btn = e.target.closest(".pill");
+if (!btn) return;
+state.routeOverride = true;
+setProvider(btn.getAttribute("data-provider"), true);
+});
+function loadSavedKeys(){
+var saved = "", savedGroq = "", savedProvider = "";
+try {
+saved = localStorage.getItem(KEY_STORAGE) || "";
+savedGroq = localStorage.getItem(GROQ_KEY_STORAGE) || "";
+savedProvider = localStorage.getItem(PROVIDER_STORAGE) || "";
+} catch(e){ storageWorks = false; }
+if (saved){
+$("apiKey").value = saved;
+$("forgetKey").style.display = "";
+setStatus($("keyStatus"), "Saved Gemini key found — no need to enter it again. Upload a PDF and create MCQs.", "ok");
+}
+if (savedGroq){
+$("groqApiKey").value = savedGroq;
+$("forgetGroqKey").style.display = "";
+setStatus($("groqKeyStatus"), "Saved Groq key found — if Gemini fails, Groq will act as the backup automatically.", "ok");
+}
+if (savedProvider === "groq" || savedProvider === "gemini")
+setProvider(savedProvider, false);
+else
+setProvider("groq", false);
+refreshStep1();
+}
+function wireKeyField(inputId, toggleId, forgetId, statusId, saveFn, storageName, label){
+$(toggleId).addEventListener("click", function(){
+var inp = $(inputId);
+var show = inp.type === "password";
+inp.type = show ? "text" : "password";
+this.textContent = show ? "Hide" : "Show";
+});
+$(inputId).addEventListener("input", function(){
+var v = $(inputId).value.trim();
+if (v.length >= 20){
+saveFn();
+if (storageWorks)
+setStatus($(statusId), label + " key is saved in this browser — it will load automatically next time.", "ok");
+} else {
+if (!v) saveFn();
+refreshStep1();
+}
+});
+$(forgetId).addEventListener("click", function(){
+$(inputId).value = "";
+try { localStorage.removeItem(storageName); } catch(e){}
+this.style.display = "none";
+refreshStep1();
+setStatus($(statusId), "Saved " + label + " key removed. Enter a new key and it will be saved.", "info");
+$(inputId).focus();
+});
+}
+wireKeyField("apiKey", "toggleKey", "forgetKey", "keyStatus", saveKey, KEY_STORAGE, "Gemini");
+wireKeyField("groqApiKey", "toggleGroqKey", "forgetGroqKey", "groqKeyStatus", saveGroqKey, GROQ_KEY_STORAGE, "Groq");
+loadSavedKeys();
+function isUsableGeminiModel(id){
+if (id.indexOf("gemini-") !== 0) return false;
+return !/(embedding|image|imagen|veo|tts|audio|live|transcribe|banana|lyria|omni|decision|computer|robotics|deep-research|aqa)/.test(id);
+}
+function modelScore(id){
+var s = 0;
+var m = id.match(/gemini-(\d+(?:\.\d+)?)/);
+if (m) s += parseFloat(m[1]) * 10;
+if (id.indexOf("flash") !== -1) s += 40;
+if (id.indexOf("lite") !== -1) s -= 7;
+if (id.indexOf("pro") !== -1) s -= 18;
+if (/preview|exp/.test(id)) s -= 9;
+if (id.indexOf("latest") !== -1) s += 55;
+if (/-\d{3}$/.test(id)) s -= 4;
+return s;
+}
+function populateModelSelect(models){
+var sel = $("modelSelect");
+var prev = sel.value;
+sel.innerHTML = "";
+var auto = document.createElement("option");
+auto.value = "auto";
+auto.textContent = models.length
+? "Auto — best model available on your key (" + models[0] + ")"
+: "Auto — best model available on your key (recommended)";
+sel.appendChild(auto);
+models.forEach(function(id){
+var o = document.createElement("option");
+o.value = id;
+o.textContent = id;
+sel.appendChild(o);
+});
+sel.value = (prev && prev !== "auto" && models.indexOf(prev) !== -1) ? prev : "auto";
+if (models.length)
+$("modelNote").innerHTML = "Found <b>" + models.length + " Gemini models</b> on your key. In Auto, <b>" + models[0] + "</b> runs first; if it fails, the next available model is tried automatically.";
+}
+function fetchGeminiModels(key){
+if (discoveredForKey === key && discoveredModels.length)
+return Promise.resolve(discoveredModels);
+return fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000", {
+method: "GET",
+headers: { "x-goog-api-key": key }
+}).then(function(res){
+return res.text().then(function(txt){
+if (!res.ok){
+var err = new Error(friendlyError(res.status, txt));
+err.status = res.status;
+err.body = txt;
+throw err;
+}
+var data = {};
+try { data = JSON.parse(txt); } catch(e){}
+var ids = [];
+(data.models || []).forEach(function(m){
+var methods = m.supportedGenerationMethods || m.supportedActions || [];
+if (methods.indexOf("generateContent") === -1) return;
+var id = String(m.name || "").replace(/^models\//, "");
+if (isUsableGeminiModel(id) && ids.indexOf(id) === -1) ids.push(id);
+});
+ids.sort(function(a, b){ return modelScore(b) - modelScore(a); });
+discoveredModels = ids;
+discoveredForKey = key;
+populateModelSelect(ids);
+return ids;
+});
+});
+}
+function isModelError(err){
+if (!err) return false;
+if (err.status === 404) return true;
+var b = String(err.body || err.message || "").toLowerCase();
+return err.status === 400 && b.indexOf("model") !== -1 &&
+(b.indexOf("not found") !== -1 || b.indexOf("not supported") !== -1 || b.indexOf("does not exist") !== -1);
+}
+function friendlyError(status, bodyText){
+var msg = "";
+try {
+var j = JSON.parse(bodyText);
+if (j && j.error && j.error.message) msg = j.error.message;
+} catch(e){}
+var low = (msg + " " + bodyText).toLowerCase();
+if (status === 400 && (low.indexOf("api key") !== -1 || low.indexOf("api_key") !== -1))
+return "The API key looks incorrect. Copy the key again from AI Studio and paste it — without extra spaces.";
+if (status === 400 && low.indexOf("unrestricted") !== -1)
+return "This is an old unrestricted key and Gemini is rejecting it. Create a new key in AI Studio, or add a restriction to this key.";
+if (status === 401 || status === 403)
+return "Key not accepted (403). Check that the key is correct and was created for the Gemini API. Try creating a new key in AI Studio.";
+if (status === 404)
+return "No working Gemini model was found on this key (model not found). This is not caused by the PDF size or page count — create a new key in AI Studio, or use the Groq option.";
+if (status === 429)
+return "The free quota / rate limit has been reached. Wait a few minutes and try again, or choose the Flash Lite model.";
+if (status >= 500)
+return "There is a problem on Google's servers (" + status + "). Please try again shortly.";
+return "Gemini returned an error (" + status + ")" + (msg ? ": " + msg.slice(0, 220) : "") + " — please try again.";
+}
+function groqFriendlyError(status, bodyText){
+var msg = "";
+try {
+var j = JSON.parse(bodyText);
+if (j && j.error && j.error.message) msg = j.error.message;
+} catch(e){}
+if (status === 401 || status === 403)
+return "Groq key not accepted. Copy the key again and paste it (it starts with gsk_), or create a new key in the Groq Console.";
+if (status === 404)
+return "This model was not found on Groq for this key. Another Groq model will be tried automatically; if it still fails, try again later.";
+if (status === 413)
+return "The PDF text is larger than Groq's free limit. Try a PDF with fewer pages, paste text instead, or use Gemini.";
+if (status === 429)
+return "Groq's free limit (per minute / per day) has been reached. Wait a few minutes, or use the Gemini option.";
+if (status >= 500)
+return "There is a problem on Groq's servers (" + status + "). Please try again shortly.";
+return "Groq returned an error (" + status + ")" + (msg ? ": " + msg.slice(0, 220) : "") + " — please try again.";
+}
+$("testKey").addEventListener("click", function(){
+var key = getKey();
+if (!key){
+setStatus($("keyStatus"), "Enter your Gemini API key above first.", "err");
+$("apiKey").focus();
+return;
+}
+var btn = this;
+btn.disabled = true;
+setStatus($("keyStatus"), "Checking your key and finding available models…", "info");
+fetchGeminiModels(key).then(function(models){
+btn.disabled = false;
+saveKey();
+if (models.length){
+setStatus($("keyStatus"),
+"Key is valid and saved. Found " + models.length + " Gemini models on this key — the best model (" + models[0] + ") will be used automatically on Generate. Now upload a PDF.",
+"ok");
+$("sourceCard").scrollIntoView({ behavior: "smooth", block: "start" });
+} else {
+setStatus($("keyStatus"),
+"Key was accepted, but no Gemini text model was found on this key. Create a new key in AI Studio, or choose Groq above and enter a Groq key.",
+"err");
+}
+}).catch(function(err){
+btn.disabled = false;
+setStatus($("keyStatus"), errText(err), "err");
+});
+});
+$("testGroqKey").addEventListener("click", function(){
+var key = getGroqKey();
+if (!key){
+setStatus($("groqKeyStatus"), "Enter your Groq API key above first.", "err");
+$("groqApiKey").focus();
+return;
+}
+var btn = this;
+btn.disabled = true;
+setStatus($("groqKeyStatus"), "Checking your Groq key…", "info");
+fetch("https://api.groq.com/openai/v1/models", {
+method: "GET",
+headers: { "Authorization": "Bearer " + key }
+}).then(function(res){
+return res.text().then(function(txt){
+btn.disabled = false;
+if (!res.ok){
+setStatus($("groqKeyStatus"), groqFriendlyError(res.status, txt), "err");
+return;
+}
+var ids = [];
+try {
+var data = JSON.parse(txt);
+(data.data || []).forEach(function(m){ if (m && m.id) ids.push(m.id); });
+} catch(e){}
+saveGroqKey();
+if (ids.indexOf(GROQ_MODELS[0]) !== -1 || ids.indexOf(GROQ_MODELS[1]) !== -1){
+setStatus($("groqKeyStatus"),
+"Groq key is valid and saved — the GPT-OSS model is available. Text PDFs will be fast with Groq; scanned / OCR-needed PDFs will go straight to Gemini.",
+"ok");
+$("sourceCard").scrollIntoView({ behavior: "smooth", block: "start" });
+} else {
+setStatus($("groqKeyStatus"),
+"Groq key was accepted, but the GPT-OSS model did not appear in this key's model list. Try Generate, or use Gemini.",
+"err");
+}
+});
+}).catch(function(){
+btn.disabled = false;
+setStatus($("groqKeyStatus"), "Check your internet connection — the request did not reach Groq.", "err");
+});
+});
+function markSourceReady(kind, name, pages, sizeLabel, modeLabel, note){
+state.sourceKind = kind;
+state.sourceName = name;
+$("stPages").textContent = pages || "—";
+$("stSize").textContent = sizeLabel || "—";
+$("stMode").textContent = modeLabel;
+$("docStats").classList.add("show");
+$("step2").classList.add("done");
+setStatus($("extractStatus"), note, "ok");
+state.routeOverride = false;
+autoRouteProvider();
+}
+var dropzone = $("dropzone"), fileInput = $("fileInput");
+dropzone.addEventListener("click", function(){ fileInput.click(); });
+dropzone.addEventListener("keydown", function(e){
+if (e.key === "Enter" || e.key === " "){ e.preventDefault(); fileInput.click(); }
+});
+["dragenter","dragover"].forEach(function(ev){
+dropzone.addEventListener(ev, function(e){ e.preventDefault(); dropzone.classList.add("drag"); });
+});
+["dragleave","drop"].forEach(function(ev){
+dropzone.addEventListener(ev, function(e){ e.preventDefault(); dropzone.classList.remove("drag"); });
+});
+dropzone.addEventListener("drop", function(e){
+var f = e.dataTransfer.files && e.dataTransfer.files[0];
+if (f) handleFile(f);
+});
+fileInput.addEventListener("change", function(){
+if (fileInput.files && fileInput.files[0]) handleFile(fileInput.files[0]);
+});
+$("removeFile").addEventListener("click", function(){
+fileInput.value = "";
+$("fileChip").classList.remove("show");
+$("docStats").classList.remove("show");
+clearStatus($("extractStatus"));
+state.sourceKind = ""; state.pdfBase64 = ""; state.pdfBuffer = null; state.pdfPageCount = 0; state.ocrText = ""; state.ocrLang = ""; state.extractedText = ""; state.pasteText = "";
+$("step2").classList.remove("done");
+});
+function arrayBufferToBase64(buf){
+var bytes = new Uint8Array(buf);
+var binary = "";
+var chunk = 0x8000;
+for (var i = 0; i < bytes.length; i += chunk){
+binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+}
+return btoa(binary);
+}
+function handleFile(file){
+if (!/pdf$/i.test(file.type) && !/\.pdf$/i.test(file.name)){
+setStatus($("extractStatus"), "This does not look like a PDF file. Please select a valid PDF.", "err");
+return;
+}
+$("fileName").textContent = file.name;
+var sizeMB = file.size / (1024 * 1024);
+$("fileMeta").textContent = sizeMB >= 1 ? sizeMB.toFixed(1) + " MB" : Math.round(file.size / 1024) + " KB";
+$("fileChip").classList.add("show");
+state.pdfBytes = file.size;
+state.pasteText = "";
+state.sourceKind = ""; state.pdfBase64 = ""; state.pdfBuffer = null; state.pdfPageCount = 0; state.ocrText = ""; state.ocrLang = ""; state.extractedText = "";
+$("docStats").classList.remove("show");
+$("step2").classList.remove("done");
+if (file.size > MAX_FILE_BYTES){
+setStatus($("extractStatus"),
+"This PDF is too large (" + sizeMB.toFixed(1) + " MB) and may stall on a phone — split or compress it by chapter to under 60 MB and upload again. Page count is not the problem; file size is.",
+"err");
+return;
+}
+var bar = $("extractProgress"), fill = bar.querySelector("i");
+bar.classList.remove("indet");
+bar.classList.add("show"); fill.style.width = "15%";
+setStatus($("extractStatus"), "Preparing your PDF…", "info");
+var reader = new FileReader();
+reader.onerror = function(){
+bar.classList.remove("show");
+setStatus($("extractStatus"), "The file could not be read. Please try again.", "err");
+};
+reader.onload = function(){
+var buf = reader.result;
+var inline = file.size <= MAX_INLINE_BYTES;
+state.pdfBuffer = buf;
+if (inline) state.pdfBase64 = arrayBufferToBase64(buf);
+else state.pdfBase64 = "";
+if (!window.pdfjsLib){
+bar.classList.remove("show");
+if (inline){
+markSourceReady("pdf", file.name, null, $("fileMeta").textContent, "→ GEMINI",
+"PDF is ready." + routeNote(true) + " (The page-reading library did not load, so the text could not be checked.) Now press Generate.");
+$("settingsCard").scrollIntoView({ behavior: "smooth", block: "start" });
+} else {
+setStatus($("extractStatus"), "The PDF is over 14 MB and the text-extraction library did not load. Refresh the page and upload again, or split the PDF to under 14 MB.", "err");
+}
+return;
+}
+pdfjsLib.getDocument({ data: new Uint8Array(buf.slice(0)) }).promise.then(function(pdf){
+var total = pdf.numPages;
+state.pdfPageCount = total;
+var pageTexts = [];
+var chain = Promise.resolve();
+for (var p = 1; p <= total; p++){
+(function(pageNum){
+chain = chain.then(function(){
+return pdf.getPage(pageNum).then(function(page){
+return page.getTextContent().then(function(tc){
+pageTexts.push("[Page " + pageNum + "] " + tc.items.map(function(it){ return it.str; }).join(" "));
+fill.style.width = Math.round(15 + (pageNum / total) * 85) + "%";
+});
+});
+});
+})(p);
+}
+return chain.then(function(){
+state.extractedText = pageTexts.join("\n\n").replace(/[ \t]+/g, " ").trim();
+bar.classList.remove("show");
+var hasText = textIsUsable(state.extractedText, total);
+var ocrNeeded = !hasText || textLooksBroken(state.extractedText);
+if (inline){
+markSourceReady("pdf", file.name, total, $("fileMeta").textContent, ocrNeeded ? "→ GEMINI" : "→ GROQ",
+"PDF is ready (" + total + " pages, " + $("fileMeta").textContent + ")." +
+(ocrNeeded
+? (hasText ? " The Hindi text in this PDF came out broken." : " No text could be extracted from this PDF — it looks scanned or photo-based.")
+: " The text in this PDF is clean.") +
+routeNote(ocrNeeded) + " Now press Generate.");
+} else if (!ocrNeeded){
+markSourceReady("pdf", file.name, total, $("fileMeta").textContent, "→ GROQ",
+"PDF is ready (" + total + " pages, " + $("fileMeta").textContent + "). It is over 14 MB, so its text will be sent instead of the whole file — questions will come from the beginning, middle and end." + routeNote(false) + " Now press Generate.");
+} else {
+markSourceReady("pdf", file.name, total, $("fileMeta").textContent, "→ GEMINI",
+"PDF is ready (" + total + " pages, " + $("fileMeta").textContent + "). It is over 14 MB, so photos of the first, middle and last pages will be sent." + routeNote(true) + " Now press Generate.");
+}
+$("settingsCard").scrollIntoView({ behavior: "smooth", block: "start" });
+});
+}).catch(function(){
+bar.classList.remove("show");
+if (inline){
+state.extractedText = "";
+markSourceReady("pdf", file.name, null, $("fileMeta").textContent, "→ GEMINI",
+"PDF is ready. Page count / text could not be read." + routeNote(true) + " Now press Generate.");
+$("settingsCard").scrollIntoView({ behavior: "smooth", block: "start" });
+} else {
+setStatus($("extractStatus"), "The PDF could not be opened — it may be corrupt or too large. Try another, smaller PDF.", "err");
+}
+});
+};
+reader.readAsArrayBuffer(file);
+}
+$("usePaste").addEventListener("click", function(){
+var t = $("pasteBox").value.trim();
+if (t.length < 200){
+setStatus($("extractStatus"), "The text is too short — paste at least 6–8 lines for good MCQs.", "err");
+return;
+}
+state.pasteText = t;
+state.pdfBase64 = ""; state.pdfBuffer = null; state.pdfPageCount = 0; state.ocrText = ""; state.ocrLang = ""; state.extractedText = "";
+$("fileChip").classList.remove("show");
+markSourceReady("text", "Pasted text", null, Math.round(t.length / 100) / 10 + "k chars", "→ GROQ",
+"Text is ready." + routeNote(false) + " Now choose the settings below and press Generate.");
+$("settingsCard").scrollIntoView({ behavior: "smooth", block: "start" });
+});
+var SAMPLE = "उसने कहा था चंद्रधर शर्मा 'गुलेरी' की प्रसिद्ध कहानी है। कहानी का नायक लहना सिंह है, जो सिख रेजिमेंट का सिपाही है। बचपन में अमृतसर की गलियों में लहना की मुलाकात एक लड़की से होती है, जिससे वह पूछता है — 'तेरी कुड़माई हो गई?' लड़की 'धत्' कहकर भाग जाती है। कुछ समय बाद लड़की कहती है कि उसकी कुड़माई हो गई है, और रेशम से कढ़ा हुआ सालू दिखाती है। यह सुनकर लहना गुस्से में सुध-बुध खो बैठता है। कहानी की पृष्ठभूमि प्रथम विश्व युद्ध की है। लहना सिंह सूबेदार हजारा सिंह और उसके बेटे बोधा सिंह के साथ युद्ध में जाता है। लड़की अब सूबेदार हजारा सिंह की पत्नी है और उसने लहना से कहा था कि उसके पति और बेटे की रक्षा करना। भीषण सर्दी में लहना अपना कंबल और जर्सी बोधा सिंह को दे देता है। नकली लपटन साहब का भांडा लहना सिंह फोड़ता है। घायल लहना अंत में वजीरा सिंह से कहता है — 'घर जाओ तो कह देना कि मुझे जो उसने कहा था, वह मैंने कर दिया।' इस प्रकार कहानी त्याग, प्रेम और कर्तव्य की कहानी है।";
+$("loadSample").addEventListener("click", function(){
+$("pasteBox").value = SAMPLE;
+$("usePaste").click();
+});
+function pillGroup(containerId, cb){
+var box = $(containerId);
+box.addEventListener("click", function(e){
+var btn = e.target.closest(".pill");
+if (!btn) return;
+box.querySelectorAll(".pill").forEach(function(p){ p.setAttribute("aria-pressed", "false"); });
+btn.setAttribute("aria-pressed", "true");
+cb(btn);
+});
+}
+pillGroup("countPills", function(btn){
+state.wantCount = parseInt(btn.getAttribute("data-count"), 10);
+$("countRange").value = state.wantCount;
+$("countNum").textContent = state.wantCount;
+});
+$("countRange").addEventListener("input", function(){
+state.wantCount = parseInt(this.value, 10);
+$("countNum").textContent = state.wantCount;
+$("countPills").querySelectorAll(".pill").forEach(function(p){
+p.setAttribute("aria-pressed", parseInt(p.getAttribute("data-count"), 10) === state.wantCount ? "true" : "false");
+});
+});
+pillGroup("langPills", function(btn){ state.language = btn.getAttribute("data-lang"); });
+pillGroup("diffPills", function(btn){ state.difficulty = btn.getAttribute("data-diff"); });
+pillGroup("modePills", function(btn){ state.mode = btn.getAttribute("data-mode"); });
+pillGroup("scanLangPills", function(btn){
+state.scanLang = btn.getAttribute("data-scanlang");
+try { localStorage.setItem("pdf-to-mcq-scan-lang", state.scanLang); } catch(e){}
+});
+(function loadScanLang(){
+var saved = "";
+try { saved = localStorage.getItem("pdf-to-mcq-scan-lang") || ""; } catch(e){}
+if (saved === "hin" || saved === "eng" || saved === "hin+eng"){
+state.scanLang = saved;
+$("scanLangPills").querySelectorAll(".pill").forEach(function(p){
+p.setAttribute("aria-pressed", p.getAttribute("data-scanlang") === saved ? "true" : "false");
+});
+}
+})();
+function buildPrompt(mode, count){
+count = count || state.wantCount;
+var langLine;
+if (state.language === "hindi")
+langLine = "Write every question, all options and every explanation in Hindi using Devanagari script (हिंदी), even if the source is in English. Keep proper names and technical terms accurate.";
+else if (state.language === "english")
+langLine = "Write every question, all options and every explanation in simple English, even if the source is in Hindi. Keep proper names accurate.";
+else
+langLine = "Write questions, options and explanations in the SAME language and script as the source document: if the source is Hindi, use Hindi in Devanagari script; if it is English, use English. Do not use Hinglish/Roman Hindi.";
+var diffLine;
+if (state.difficulty === "easy")
+diffLine = "Difficulty: EASY — direct facts, names, definitions and one-line recall questions.";
+else if (state.difficulty === "hard")
+diffLine = "Difficulty: HARD — reasoning, cause-effect, inference, 'why/how' and closely-confusable options that need deep understanding of the chapter.";
+else
+diffLine = "Difficulty: MIXED like a board exam — about 40% direct facts, 40% understanding, 20% reasoning/application.";
+return [
+"You are an expert Indian board-exam (Bihar Board / CBSE, Class 9-12) question setter.",
+"Read the attached document carefully and create EXACTLY " + count + " multiple-choice questions (MCQs) based ONLY on its content.",
+"",
+"Rules:",
+"1. " + langLine,
+"2. " + diffLine,
+mode === "images"
+? "3. Cover ALL the attached pages evenly — do not take every question from the first page. Do not repeat the same fact twice. No duplicate or near-duplicate questions."
+: "3. Cover the WHOLE document evenly — beginning, middle and end. Do not repeat the same fact twice. No duplicate or near-duplicate questions.",
+"4. Each question must have exactly 4 options with exactly ONE correct answer. The 3 wrong options must be plausible and from the same topic/chapter, similar in length to the correct one. Never use 'All of the above' / 'उपरोक्त सभी'.",
+"5. Do not invent facts that are not in the document. If the document is a story/poem, ask about characters, events, dialogues, theme, author and language points present in it. If it is science/maths, include concept and formula-based questions from the document.",
+"6. Shuffle the position of the correct answer randomly across A, B, C and D — do not put most answers at one letter.",
+"7. For each question give a short explanation (1-2 lines, same language) saying why the correct option is right, and a 'source' field with the page number or the exact line/topic from the document it is based on.",
+"8. Ignore page headers, footers, page numbers, watermarks and advertisements in the document.",
+mode === "text"
+? "9. The source is text extracted or OCR-scanned (Hindi/English) from a PDF, so spacing may be broken (especially Hindi/Devanagari words split with spaces), some characters may be misread by the scan, and markers like [Page 3] may appear. Reconstruct the correct words from context and ignore obvious scan garbage; use page markers only for the 'source' field."
+: mode === "images"
+? "9. The attached images are scanned/photo pages of the document, in order. Read the printed text in each image carefully, including Hindi/Devanagari script, headings, dialogues and any question-answer sections. Ignore cover pages, contents/index pages and blank pages if they appear. Base every question only on text you can actually read in these images; put the page number (given with the images) in the 'source' field."
+: "9. Read every page of the PDF, including scanned or image pages.",
+"",
+"Return ONLY valid JSON in this exact shape, no markdown, no extra text:",
+'{"questions":[{"question":"...","options":["...","...","...","..."],"answer":0,"explanation":"...","source":"..."}]}',
+'"answer" is the 0-based index of the correct option (0=A, 1=B, 2=C, 3=D).'
+].join("\n");
+}
+function sampleText(text, cap){
+if (text.length <= cap) return text;
+var slices = 10;
+var per = Math.floor(cap / slices);
+var out = [];
+for (var i = 0; i < slices; i++){
+var start = Math.floor(i * (text.length - per) / (slices - 1));
+out.push(text.slice(start, start + per));
+}
+return out.join("\n\n[... some middle sections omitted ...]\n\n");
+}
+function sourceText(){
+return state.sourceKind === "text" ? state.pasteText : state.extractedText;
+}
+function textIsUsable(text, pages){
+var clean = (text || "").replace(/\[Page \d+\]/g, "").trim();
+var need = pages ? Math.max(400, Math.min(4000, pages * 150)) : 400;
+return clean.length >= need;
+}
+function hasUsableText(){
+return textIsUsable(sourceText(), state.sourceKind === "pdf" ? state.pdfPageCount : 0);
+}
+function textLooksBroken(text){
+var clean = (text || "").replace(/\[Page \d+\]/g, " ");
+var dev = (clean.match(/[\u0900-\u097F]/g) || []).length;
+if (dev < 200) return false;
+var tokens = clean.split(/\s+/).filter(Boolean);
+var devTokens = 0, tiny = 0;
+tokens.forEach(function(t){
+var d = t.replace(/[^\u0900-\u097F]/g, "");
+if (d){ devTokens++; if (d.length <= 2) tiny++; }
+});
+return devTokens > 100 && tiny / devTokens > 0.5;
+}
+function needsVisualReading(){
+if (state.sourceKind !== "pdf") return false;
+return !hasUsableText() || textLooksBroken(state.extractedText);
+}
+function routeNote(ocrNeeded){
+if (ocrNeeded)
+return getKey()
+? " This is an OCR-needed PDF — on Generate it will go straight to Gemini, skipping the slow scan (OCR)."
+: " This is an OCR-needed PDF — for the fast path, add a Gemini key in step 1 and it will go straight to Gemini, skipping OCR. Without a Gemini key, the Groq scan (OCR) backup runs, which is slow.";
+return getGroqKey()
+? " On Generate, Groq runs first (fast) and Gemini is the backup."
+: getKey()
+? " There is no Groq key, so Gemini will run. Add a Groq key and text PDFs will be even faster."
+: " Add a Groq key in step 1 — text PDFs are faster with Groq.";
+}
+function autoRouteProvider(){
+if (!state.sourceKind) return;
+var ocrNeeded = needsVisualReading();
+if (ocrNeeded){
+if (getKey() || !getGroqKey()) setProvider("gemini", false);
+else setProvider("groq", false);
+} else {
+if (getGroqKey() || !getKey()) setProvider("groq", false);
+else setProvider("gemini", false);
+}
+}
+function canRenderPages(){
+return state.sourceKind === "pdf" && !!state.pdfBuffer && !!window.pdfjsLib;
+}
+function choosePageNumbers(total, maxPages){
+if (total <= maxPages){
+var all = [];
+for (var i = 1; i <= total; i++) all.push(i);
+return all;
+}
+var picked = [];
+for (var j = 0; j < maxPages; j++){
+var n = Math.round(1 + j * (total - 1) / (maxPages - 1));
+if (picked.indexOf(n) === -1) picked.push(n);
+}
+return picked;
+}
+function renderPageCanvas(pdf, pageNum, targetWidth){
+return pdf.getPage(pageNum).then(function(page){
+var base = page.getViewport({ scale: 1 });
+var scale = Math.min(3, targetWidth / base.width);
+var viewport = page.getViewport({ scale: scale });
+var canvas = document.createElement("canvas");
+canvas.width = Math.round(viewport.width);
+canvas.height = Math.round(viewport.height);
+var ctx = canvas.getContext("2d");
+ctx.fillStyle = "#ffffff";
+ctx.fillRect(0, 0, canvas.width, canvas.height);
+return page.render({ canvasContext: ctx, viewport: viewport }).promise.then(function(){
+if (page.cleanup) page.cleanup();
+return canvas;
+});
+});
+}
+function renderPdfPageImages(maxPages){
+if (!canRenderPages())
+return Promise.reject(new Error("Could not create images of the PDF pages. Refresh the page and upload the PDF again."));
+setGenNote("This is a scanned PDF — creating page images so the AI can read the pages and make MCQs…");
+return pdfjsLib.getDocument({ data: new Uint8Array(state.pdfBuffer.slice(0)) }).promise.then(function(pdf){
+var total = pdf.numPages;
+state.pdfPageCount = total;
+var pageNums = choosePageNumbers(total, maxPages);
+var images = [];
+var chain = Promise.resolve();
+pageNums.forEach(function(pageNum, idx){
+chain = chain.then(function(){
+setGenNote("Creating an image of scanned page " + pageNum + " (" + (idx + 1) + "/" + pageNums.length + ")…");
+return renderPageCanvas(pdf, pageNum, 1150).then(function(canvas){
+images.push({ page: pageNum, dataUrl: canvas.toDataURL("image/jpeg", 0.72) });
+canvas.width = 0; canvas.height = 0;
+});
+});
+});
+return chain.then(function(){
+if (pdf.destroy) pdf.destroy();
+if (!images.length) throw new Error("No page image could be created. Please try another PDF.");
+return { images: images, totalPages: total };
+});
+});
+}
+var tesseractLoading = null;
+function loadTesseract(){
+if (window.Tesseract) return Promise.resolve(window.Tesseract);
+if (tesseractLoading) return tesseractLoading;
+tesseractLoading = new Promise(function(resolve, reject){
+var script = document.createElement("script");
+var timer = setTimeout(function(){
+tesseractLoading = null;
+reject(new Error("The scan (OCR) library did not load — the connection looks slow."));
+}, 45000);
+script.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
+script.onload = function(){
+clearTimeout(timer);
+if (window.Tesseract) resolve(window.Tesseract);
+else { tesseractLoading = null; reject(new Error("The scan (OCR) library did not load.")); }
+};
+script.onerror = function(){
+clearTimeout(timer);
+tesseractLoading = null;
+reject(new Error("The scan (OCR) library did not load — please check your internet connection."));
+};
+document.head.appendChild(script);
+});
+return tesseractLoading;
+}
+function scanLangLabel(){
+return state.scanLang === "hin" ? "Hindi"
+: state.scanLang === "eng" ? "English" : "Hindi + English";
+}
+function ocrTextLooksReal(text){
+var clean = (text || "").replace(/\[Page \d+\]/g, "");
+var nonSpace = clean.replace(/\s/g, "").length;
+if (!nonSpace) return false;
+var meaningful = (clean.match(/[ऀ-ॿA-Za-z0-9]/g) || []).length;
+return meaningful / nonSpace > 0.55;
+}
+function ocrScannedPdf(){
+if (state.ocrText && state.ocrLang === state.scanLang)
+return Promise.resolve({ text: state.ocrText, pages: state.pdfPageCount });
+if (!canRenderPages())
+return Promise.reject(new Error("The PDF pages could not be scanned."));
+var maxPages = Math.min(12, Math.max(5, Math.ceil(state.wantCount / 2)));
+setGenNote("This is a scanned PDF — extracting text with a " + scanLangLabel() + " scan (OCR). Scan data downloads the first time, so it may take a while…");
+return loadTesseract().then(function(Tesseract){
+return pdfjsLib.getDocument({ data: new Uint8Array(state.pdfBuffer.slice(0)) }).promise.then(function(pdf){
+var total = pdf.numPages;
+state.pdfPageCount = total;
+var pageNums = choosePageNumbers(total, maxPages);
+var langs = state.scanLang.split("+");
+var lastStatus = "";
+return Tesseract.createWorker(langs, 1, {
+logger: function(m){
+if (!m || !m.status) return;
+var pct = Math.round((m.progress || 0) * 100);
+var key = m.status + ":" + Math.floor(pct / 25);
+if (key === lastStatus) return;
+lastStatus = key;
+if (/loading|initializing|downloading/i.test(m.status))
+setGenNote(scanLangLabel() + " scan data is being prepared (" + pct + "%)…");
+}
+}).then(function(worker){
+var pageTexts = [];
+var chain = Promise.resolve();
+pageNums.forEach(function(pageNum, idx){
+chain = chain.then(function(){
+setGenNote(scanLangLabel() + " scan in progress — page " + pageNum +
+" (" + (idx + 1) + "/" + pageNums.length + ")…");
+return renderPageCanvas(pdf, pageNum, 1500).then(function(canvas){
+return worker.recognize(canvas).then(function(result){
+var text = result && result.data && result.data.text ? result.data.text.trim() : "";
+pageTexts.push("[Page " + pageNum + "] " + text);
+canvas.width = 0; canvas.height = 0;
+}, function(err){
+canvas.width = 0; canvas.height = 0;
+throw err;
+});
+});
+});
+});
+return chain.then(function(){
+return worker.terminate().then(function(){
+if (pdf.destroy) pdf.destroy();
+var text = pageTexts.join("\n\n").replace(/[ \t]+/g, " ").trim();
+state.ocrText = text;
+state.ocrLang = state.scanLang;
+return { text: text, pages: pageNums.length, totalPages: total };
+});
+}, function(err){
+return worker.terminate().then(function(){
+if (pdf.destroy) pdf.destroy();
+throw err;
+});
+});
+});
+});
+});
+}
+function prepareGeminiParts(){
+if (state.sourceKind === "pdf" && state.pdfBase64){
+return Promise.resolve([
+{ inline_data: { mime_type: "application/pdf", data: state.pdfBase64 } },
+{ text: buildPrompt("pdf") }
+]);
+}
+if ((hasUsableText() && !textLooksBroken(sourceText())) || !canRenderPages()){
+return Promise.resolve([
+{ text: buildPrompt("text") + "\n\n--- DOCUMENT TEXT START ---\n" + sampleText(sourceText() || "", 120000) + "\n--- DOCUMENT TEXT END ---" }
+]);
+}
+return renderPdfPageImages(12).then(function(result){
+var parts = result.images.map(function(img){
+return { inline_data: { mime_type: "image/jpeg", data: img.dataUrl.split(",")[1] } };
+});
+parts.push({ text: buildPrompt("images") +
+"\n\nAttached page images are pages " + result.images.map(function(i){ return i.page; }).join(", ") +
+" of a " + result.totalPages + "-page scanned PDF, in this order." });
+return parts;
+});
+}
+function callGemini(model, key, parts){
+var body = {
+contents: [{ role: "user", parts: parts }],
+generationConfig: {
+temperature: 0.4,
+maxOutputTokens: 32768,
+responseMimeType: "application/json"
+}
+};
+return fetch("https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent", {
+method: "POST",
+headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+body: JSON.stringify(body)
+}).then(function(res){
+return res.text().then(function(txt){
+if (!res.ok){
+var err = new Error(friendlyError(res.status, txt));
+err.status = res.status;
+err.body = txt;
+throw err;
+}
+var data;
+try { data = JSON.parse(txt); }
+catch(e){ throw new Error("Gemini's reply could not be understood. Please press Generate again."); }
+var cand = data.candidates && data.candidates[0];
+if (!cand || !cand.content || !cand.content.parts){
+var reason = cand && cand.finishReason ? cand.finishReason : "";
+throw new Error("The AI did not return MCQs" + (reason ? " (" + reason + ")" : "") + ". Try another PDF or fewer MCQs (for example 20).");
+}
+var out = cand.content.parts.map(function(p){ return p.text || ""; }).join("");
+return out;
+});
+});
+}
+function geminiGenerate(key){
+return fetchGeminiModels(key).catch(function(err){
+if (err.status === 400 || err.status === 401 || err.status === 403) throw err;
+return [];
+}).then(function(models){
+var chosen = $("modelSelect").value;
+var list = [];
+function add(m){ if (m && list.indexOf(m) === -1) list.push(m); }
+if (chosen && chosen !== "auto") add(chosen);
+models.forEach(add);
+FALLBACK_MODELS.forEach(add);
+list = list.slice(0, 6);
+return prepareGeminiParts().then(function(parts){
+function attempt(i){
+var model = list[i];
+setGenNote("Creating " + state.wantCount + " MCQs with Gemini model " + model + "…");
+return callGemini(model, key, parts).then(function(raw){
+state.usedModel = "Gemini · " + model;
+return parseQuestions(raw);
+}).catch(function(err){
+if ((isModelError(err) || err.status >= 500) && i < list.length - 1){
+setGenNote(model + " did not work on this key, trying the next available model…");
+return attempt(i + 1);
+}
+throw err;
+});
+}
+return attempt(0);
+});
+});
+}
+function groqChat(key, body, extras){
+function handle(res, txt){
+if (!res.ok){
+var err = new Error(groqFriendlyError(res.status, txt));
+err.status = res.status;
+err.body = txt;
+throw err;
+}
+var data;
+try { data = JSON.parse(txt); }
+catch(e){ throw new Error("Groq's reply could not be understood. Please press Generate again."); }
+var msg = data.choices && data.choices[0] && data.choices[0].message;
+if (!msg || !msg.content)
+throw new Error("Groq did not return MCQs. Try fewer MCQs (for example 20) and press Generate again.");
+return msg.content;
+}
+function send(withExtras){
+var payload = {};
+Object.keys(body).forEach(function(k){ payload[k] = body[k]; });
+if (withExtras && extras){
+Object.keys(extras).forEach(function(k){ payload[k] = extras[k]; });
+}
+return fetch("https://api.groq.com/openai/v1/chat/completions", {
+method: "POST",
+headers: { "Content-Type": "application/json", "Authorization": "Bearer " + key },
+body: JSON.stringify(payload)
+});
+}
+return send(true).then(function(res){
+return res.text().then(function(txt){
+if (!res.ok && res.status === 400 && extras && /response_format|reasoning/i.test(txt)){
+return send(false).then(function(res2){
+return res2.text().then(function(txt2){ return handle(res2, txt2); });
+});
+}
+return handle(res, txt);
+});
+});
+}
+function callGroq(model, key, text){
+var prompt = buildPrompt("text") + "\n\n--- DOCUMENT TEXT START ---\n" + text + "\n--- DOCUMENT TEXT END ---";
+return groqChat(key, {
+model: model,
+temperature: 0.4,
+max_completion_tokens: 8192,
+messages: [
+{ role: "system", content: "You return only valid JSON, no markdown." },
+{ role: "user", content: prompt }
+]
+}, { response_format: { type: "json_object" }, reasoning_effort: "low" });
+}
+function groqScannedGenerate(key){
+return ocrScannedPdf().then(function(ocr){
+if (textIsUsable(ocr.text, ocr.pages) && ocrTextLooksReal(ocr.text)){
+state.extractedText = ocr.text;
+setGenNote("Text was extracted with the " + scanLangLabel() + " scan — now Groq is creating " +
+state.wantCount + " MCQs from that text…");
+return groqTextGenerate(key).then(function(questions){
+state.usedModel = scanLangLabel() + " scan (OCR) + " + state.usedModel;
+return questions;
+});
+}
+throw new Error("The scan (OCR) did not produce readable text from this PDF. Add a Gemini key in step 1 — scanned PDFs go straight to Gemini vision, with no OCR needed.");
+}, function(){
+throw new Error("The scan (OCR) could not be completed. Add a Gemini key in step 1 — scanned PDFs go straight to Gemini vision, with no OCR needed.");
+});
+}
+function groqGenerate(key){
+if (!hasUsableText()){
+if (canRenderPages()) return groqScannedGenerate(key);
+return Promise.reject(new Error(
+"This is an OCR-needed PDF and its pages could not be scanned either. " +
+"Add a Gemini key in step 1 — the PDF will then go straight to Gemini, with no OCR needed."));
+}
+return groqTextGenerate(key);
+}
+function groqTextGenerate(key){
+var text = sourceText();
+var devanagari = (text.match(/[ऀ-ॿ]/g) || []).length;
+var cap = devanagari > text.length * 0.2 ? 10000 : 16000;
+function attempt(modelIdx, capNow){
+var model = GROQ_MODELS[modelIdx];
+setGenNote("Groq (" + model + ") is creating " + state.wantCount + " MCQs from the PDF text…");
+return callGroq(model, key, sampleText(text, capNow)).then(function(raw){
+state.usedModel = "Groq · " + model;
+return parseQuestions(raw);
+}).catch(function(err){
+var sentLen = Math.min(capNow, text.length);
+if (err.status === 413 && sentLen > 3000){
+setGenNote("The text is larger than Groq's free limit, so a smaller part is being sent and the request retried…");
+return attempt(modelIdx, Math.floor(sentLen / 2));
+}
+if ((err.status === 404 || err.status === 429 || err.status >= 500) && modelIdx < GROQ_MODELS.length - 1){
+setGenNote(model + " did not work, trying Groq's other model (" + GROQ_MODELS[modelIdx + 1] + ")…");
+return attempt(modelIdx + 1, capNow);
+}
+throw err;
+});
+}
+return attempt(0, cap);
+}
+function parseQuestions(raw){
+var text = String(raw || "").trim()
+.replace(/^```(?:json)?\s*/i, "")
+.replace(/\s*```$/, "");
+var start = text.indexOf("{");
+var end = text.lastIndexOf("}");
+if (start === -1 || end === -1) throw new Error("The AI's reply was not in MCQ format. Please press Generate again.");
+var parsed;
+try { parsed = JSON.parse(text.slice(start, end + 1)); }
+catch(e){ throw new Error("The AI's reply was incomplete. Try fewer MCQs (for example 20) and press Generate again."); }
+var list = parsed.questions || parsed.mcqs || [];
+var seen = {};
+var questions = [];
+list.forEach(function(q){
+if (!q || !q.question || !Array.isArray(q.options) || q.options.length < 4) return;
+var opts = q.options.slice(0, 4).map(function(o){ return String(o).trim(); });
+if (opts.some(function(o){ return !o; })) return;
+var uniq = {};
+var dup = false;
+opts.forEach(function(o){
+var k = o.toLowerCase();
+if (uniq[k]) dup = true;
+uniq[k] = true;
+});
+if (dup) return;
+var ans = q.answer;
+if (typeof ans === "string"){
+var letter = ans.trim().toUpperCase();
+if (["A","B","C","D"].indexOf(letter) !== -1) ans = ["A","B","C","D"].indexOf(letter);
+else ans = parseInt(ans, 10);
+}
+if (typeof ans !== "number" || isNaN(ans) || ans < 0 || ans > 3) return;
+var qkey = String(q.question).trim().toLowerCase().slice(0, 90);
+if (seen[qkey]) return;
+seen[qkey] = true;
+questions.push({
+type: "AI MCQ",
+question: String(q.question).trim(),
+options: opts,
+answer: ans,
+explanation: q.explanation ? String(q.explanation).trim() : "",
+source: q.source ? String(q.source).trim() : ""
+});
+});
+return questions;
+}
+function generate(){
+if (state.generating) return;
+if (!state.sourceKind){
+setStatus($("genStatus"), "First upload a PDF or paste text in step 2.", "err");
+$("sourceCard").scrollIntoView({ behavior: "smooth", block: "start" });
+return;
+}
+var geminiKey = getKey();
+var groqKey = getGroqKey();
+if (!state.routeOverride) autoRouteProvider();
+if (state.provider === "gemini" && !geminiKey && groqKey) setProvider("groq", true);
+if (state.provider === "groq" && !groqKey && geminiKey) setProvider("gemini", true);
+if (!geminiKey && !groqKey){
+setStatus($("genStatus"), "First add your free API key in step 1 — Gemini or Groq, either one. The AI cannot create MCQs without a key.", "err");
+$("keyCard").scrollIntoView({ behavior: "smooth", block: "start" });
+$(state.provider === "groq" ? "groqApiKey" : "apiKey").focus();
+return;
+}
+state.generating = true;
+var btn = $("generateBtn");
+btn.disabled = true;
+btn.textContent = "Creating AI MCQs…";
+var bar = $("genProgress");
+bar.classList.add("show", "indet");
+var started = Date.now();
+var timer = setInterval(function(){
+var sec = Math.round((Date.now() - started) / 1000);
+setStatus($("genStatus"),
+state.genNote + " (" + sec + "s elapsed — please do not close the page.)",
+"info");
+}, 1000);
+if (needsVisualReading() && state.provider === "gemini")
+setGenNote("This is a scanned / OCR-needed PDF — sending it straight to Gemini, skipping OCR. Creating " + state.wantCount + " MCQs…");
+else if (needsVisualReading())
+setGenNote("This is a scanned / OCR-needed PDF, but " + (geminiKey ? "Groq is selected" : "there is no Gemini key") + " — so the slow scan (OCR) will run. For the fast path, add a Gemini key and choose Gemini.");
+else if (state.provider === "groq")
+setGenNote("This is a text PDF — Groq is running first (fast). Creating " + state.wantCount + " MCQs…");
+else
+setGenNote("Gemini is reading the PDF and creating " + state.wantCount + " MCQs…");
+var work;
+if (state.provider === "groq"){
+work = groqGenerate(groqKey).catch(function(err){
+if (geminiKey){
+setGenNote("Groq did not work — now creating MCQs with the Gemini backup…");
+return geminiGenerate(geminiKey).catch(function(gerr){
+throw new Error("Groq: " + errText(err) + " The Gemini backup also failed: " + errText(gerr));
+});
+}
+throw err;
+});
+} else {
+work = geminiGenerate(geminiKey).catch(function(err){
+if (groqKey && (hasUsableText() || canRenderPages())){
+var why = err.status === 404 ? "No Gemini model was found on this key"
+: err.status === 429 ? "Gemini quota has been reached"
+: "Gemini did not work";
+setGenNote(why + (needsVisualReading() ? " — the Groq scan (OCR) backup will run now, which takes time…" : " — now creating MCQs with the Groq backup…"));
+return groqGenerate(groqKey).catch(function(gerr){
+throw new Error("Gemini: " + errText(err) + " The Groq backup also failed: " + errText(gerr));
+});
+}
+if (groqKey)
+err.message = errText(err) + " For the Groq backup, upload the PDF again (after refreshing the page) so its pages can be read.";
+else if (!groqKey && isModelError(err))
+err.message = errText(err) + " Also add a Groq key in step 1 as a backup — then, if Gemini fails, MCQs will be created with Groq automatically.";
+throw err;
+});
+}
+work.then(function(questions){
+clearInterval(timer);
+state.generating = false;
+btn.disabled = false;
+btn.textContent = "Generate MCQs with AI";
+bar.classList.remove("show", "indet");
+if (questions.length < 4){
+setStatus($("genStatus"), "The AI created only " + questions.length + " valid MCQs. Try a PDF with more pages, or a smaller MCQ count.", "err");
+return;
+}
+state.questions = questions.slice(0, state.wantCount);
+state.answers = state.questions.map(function(){ return null; });
+state.checked = state.questions.map(function(){ return false; });
+state.current = 0;
+if (state.questions.length < state.wantCount){
+setStatus($("genStatus"),
+"Note: " + state.questions.length + " MCQs were created (" + state.wantCount + " requested) — that is all the content this PDF had. Model: " + state.usedModel,
+"info");
+} else {
+setStatus($("genStatus"), state.questions.length + " MCQs are ready. Model: " + state.usedModel, "ok");
+}
+$("resultCard").classList.remove("show");
+$("reviewCard").classList.remove("show");
+$("quizCard").classList.add("show");
+renderQuestion();
+$("quizCard").scrollIntoView({ behavior: "smooth", block: "start" });
+}).catch(function(err){
+clearInterval(timer);
+state.generating = false;
+btn.disabled = false;
+btn.textContent = "Generate MCQs with AI";
+bar.classList.remove("show", "indet");
+var msg = err && err.message ? err.message : "Something went wrong. Please try again.";
+if (err instanceof TypeError)
+msg = "Check your internet connection — the request did not reach Google, or the PDF is too large.";
+setStatus($("genStatus"), msg, "err");
+});
+}
+$("generateBtn").addEventListener("click", generate);
+$("moreBtn").addEventListener("click", function(){
+$("settingsCard").scrollIntoView({ behavior: "smooth", block: "start" });
+generate();
+});
+var LETTERS = ["A", "B", "C", "D"];
+function liveScore(){
+var right = 0;
+state.questions.forEach(function(q, i){
+if (state.answers[i] === q.answer) right++;
+});
+return right;
+}
+function renderQuestion(){
+var i = state.current, q = state.questions[i], total = state.questions.length;
+$("qCount").textContent = "Question " + (i + 1) + " / " + total;
+$("qBarFill").style.width = Math.round(((i + 1) / total) * 100) + "%";
+$("qType").textContent = q.type + (state.mode === "practice" ? " · PRACTICE" : " · EXAM MODE");
+$("qText").textContent = q.question;
+$("liveScore").textContent = state.mode === "practice"
+? "Score: " + liveScore() + " correct"
+: "Answered: " + state.answers.filter(function(a){ return a !== null; }).length + " / " + total;
+var optsBox = $("qOpts");
+optsBox.innerHTML = "";
+var locked = state.mode === "practice" && state.checked[i];
+q.options.forEach(function(opt, oi){
+var b = document.createElement("button");
+b.type = "button";
+b.className = "opt";
+b.innerHTML = '<span class="letter">' + LETTERS[oi] + '</span><span>' + esc(opt) + "</span>";
+if (state.answers[i] === oi) b.classList.add("selected");
+if (locked){
+b.disabled = true;
+if (oi === q.answer) b.classList.add("correct");
+else if (state.answers[i] === oi) b.classList.add("wrong");
+}
+b.addEventListener("click", function(){ selectOption(oi); });
+optsBox.appendChild(b);
+});
+var ex = $("qExplain");
+if (state.mode === "practice" && state.checked[i]){
+var right = state.answers[i] === q.answer;
+var html = right
+? "<b>Correct!</b> "
+: "<b>Incorrect.</b> Correct answer: <b>" + esc(LETTERS[q.answer]) + " — " + esc(q.options[q.answer]) + "</b><br>";
+if (q.explanation) html += esc(q.explanation);
+if (q.source) html += '<br><span style="color:var(--muted)">Source: ' + esc(q.source) + "</span>";
+ex.innerHTML = html;
+ex.classList.add("show");
+} else {
+ex.classList.remove("show");
+ex.innerHTML = "";
+}
+$("prevBtn").disabled = i === 0;
+$("prevBtn").style.opacity = i === 0 ? ".45" : "1";
+var isLast = i === total - 1;
+$("nextBtn").style.display = isLast ? "none" : "";
+$("submitBtn").style.display = isLast ? "" : "none";
+renderDots();
+}
+function selectOption(oi){
+var i = state.current;
+if (state.mode === "practice" && state.checked[i]) return;
+state.answers[i] = oi;
+if (state.mode === "practice") state.checked[i] = true;
+renderQuestion();
+}
+function renderDots(){
+var box = $("qDots");
+box.innerHTML = "";
+state.questions.forEach(function(q, i){
+var d = document.createElement("button");
+d.type = "button";
+d.className = "dot";
+d.textContent = i + 1;
+d.setAttribute("aria-label", "Go to question " + (i + 1));
+if (i === state.current) d.classList.add("cur");
+if (state.mode === "practice" && state.checked[i]){
+d.classList.add(state.answers[i] === q.answer ? "right" : "bad");
+} else if (state.answers[i] !== null){
+d.classList.add("answered");
+}
+d.addEventListener("click", function(){ state.current = i; renderQuestion(); });
+box.appendChild(d);
+});
+}
+$("prevBtn").addEventListener("click", function(){
+if (state.current > 0){ state.current--; renderQuestion(); }
+});
+$("nextBtn").addEventListener("click", function(){
+if (state.current < state.questions.length - 1){ state.current++; renderQuestion(); }
+});
+$("submitBtn").addEventListener("click", showResult);
+function showResult(){
+var total = state.questions.length, right = liveScore();
+var pct = Math.round((right / total) * 100);
+$("scoreNum").textContent = right;
+$("scoreTotal").textContent = total;
+$("scorePct").textContent = pct + "%";
+var msg;
+if (pct >= 90) msg = "Excellent! This chapter is almost mastered. Just review the points you got wrong.";
+else if (pct >= 70) msg = "Good score. Review the questions you got wrong below and read their explanations — those are your weak points.";
+else if (pct >= 40) msg = "You need a little more revision. First read all the explanations in the review, then take the test again.";
+else msg = "This chapter is not ready yet — read your notes first, then retake this test in Practice mode. Every answer includes a reason.";
+$("scoreMsg").textContent = msg;
+$("step3").classList.add("done");
+$("quizCard").classList.remove("show");
+$("resultCard").classList.add("show");
+buildReview();
+$("resultCard").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+function buildReview(){
+var list = $("reviewList");
+list.innerHTML = "";
+state.questions.forEach(function(q, i){
+var div = document.createElement("div");
+div.className = "rev-item";
+var yours = state.answers[i];
+var yoursHtml = yours === null
+? '<p class="yours bad">Your answer: (no answer selected)</p>'
+: '<p class="yours ' + (yours === q.answer ? "good" : "bad") + '">Your answer: ' + LETTERS[yours] + ". " + esc(q.options[yours]) + (yours === q.answer ? " ✓" : " ✗") + "</p>";
+div.innerHTML =
+'<p class="rq">Q' + (i + 1) + ". " + esc(q.question) + "</p>" +
+yoursHtml +
+'<p class="right-ans">Correct answer: ' + LETTERS[q.answer] + ". " + esc(q.options[q.answer]) + "</p>" +
+(q.explanation ? '<p class="src">' + esc(q.explanation) + "</p>" : "") +
+(q.source ? '<p class="src">Source: ' + esc(q.source) + "</p>" : "");
+list.appendChild(div);
+});
+}
+$("reviewBtn").addEventListener("click", function(){
+$("reviewCard").classList.add("show");
+$("reviewCard").scrollIntoView({ behavior: "smooth", block: "start" });
+});
+$("retryBtn").addEventListener("click", function(){
+state.questions = shuffle(state.questions).map(function(q){
+var order = shuffle(q.options.map(function(_, i){ return i; }));
+var newOpts = order.map(function(oi){ return q.options[oi]; });
+return {
+type: q.type, question: q.question, options: newOpts,
+answer: newOpts.indexOf(q.options[q.answer]),
+explanation: q.explanation, source: q.source
+};
+});
+state.answers = state.questions.map(function(){ return null; });
+state.checked = state.questions.map(function(){ return false; });
+state.current = 0;
+$("resultCard").classList.remove("show");
+$("reviewCard").classList.remove("show");
+$("quizCard").classList.add("show");
+renderQuestion();
+$("quizCard").scrollIntoView({ behavior: "smooth", block: "start" });
+});
+$("newTestBtn").addEventListener("click", function(){
+$("resultCard").classList.remove("show");
+$("reviewCard").classList.remove("show");
+$("sourceCard").scrollIntoView({ behavior: "smooth", block: "start" });
+});
+$("backTopBtn").addEventListener("click", function(){ window.scrollTo({ top: 0, behavior: "smooth" }); });
+function downloadMCQs(){
+var lines = [];
+lines.push("MCQ TEST (AI) — Source: " + (state.sourceName || "PDF / Text"));
+lines.push("Total Questions: " + state.questions.length);
+lines.push("========================================");
+lines.push("");
+state.questions.forEach(function(q, i){
+lines.push("Q" + (i + 1) + ". " + q.question);
+q.options.forEach(function(o, oi){ lines.push("   " + LETTERS[oi] + ") " + o); });
+lines.push("");
+});
+lines.push("========================================");
+lines.push("ANSWER KEY");
+lines.push("========================================");
+state.questions.forEach(function(q, i){
+lines.push("Q" + (i + 1) + ": " + LETTERS[q.answer] + ") " + q.options[q.answer]);
+if (q.explanation) lines.push("    " + q.explanation);
+});
+var blob = new Blob(["﻿" + lines.join("\n")], { type: "text/plain;charset=utf-8" });
+var a = document.createElement("a");
+a.href = URL.createObjectURL(blob);
+a.download = "mcq-test.txt";
+document.body.appendChild(a);
+a.click();
+setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 400);
+}
+$("downloadBtn").addEventListener("click", downloadMCQs);
+$("downloadBtn2").addEventListener("click", downloadMCQs);
+})();
+</script>
+</body>
+</html>
