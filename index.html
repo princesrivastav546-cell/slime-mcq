@@ -9,27 +9,30 @@
 <meta name="description" content="Turn any PDF into exam-ready MCQs with free AI. Text PDFs use Groq, scanned PDFs use Gemini vision — no card required.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <style>
 :root{
---bg:#F4F5FA; --surface:#FFFFFF; --surface2:#EEF0FF; --ink:#14182B; --muted:#5B6376;
---line:#DFE3EF; --primary:#4F46E5; --primary-ink:#3730A3; --primary-soft:#ECEAFF;
---amber:#B45309; --amber-bg:#FEF3C7; --green:#15803D; --green-bg:#DCFCE7;
---red:#DC2626; --red-bg:#FEE2E2; --radius:18px; --bottom-padding:0px;
+--bg:#F7F0DF; --surface:#FFFDF4; --surface2:#F1E7CC; --ink:#3B2F23; --muted:#7A6A55;
+--line:#E3D5B8; --primary:#5F7027; --primary-ink:#43511B; --primary-soft:#E7EBC8;
+--amber:#9A5B13; --amber-bg:#FBE8C3; --green:#4C7A2E; --green-bg:#E2EFC9;
+--red:#B33A2B; --red-bg:#F7DAD2; --radius:18px; --paper-line:rgba(95,112,39,.10); --margin-line:rgba(179,58,43,.22); --bottom-padding:0px;
 }
 @media (prefers-color-scheme: dark){
 :root{
---bg:#0E1120; --surface:#191D31; --surface2:#20263F; --ink:#EFF1FF; --muted:#A3AAC2;
---line:#2B3050; --primary:#818CF8; --primary-ink:#C7CBFF; --primary-soft:#252A4D;
---amber:#FBBF24; --amber-bg:#3A2E10; --green:#4ADE80; --green-bg:#123524;
---red:#F87171; --red-bg:#3D1A1A;
+--bg:#221C14; --surface:#2E261B; --surface2:#3A3021; --ink:#F3EAD3; --muted:#C2B299;
+--line:#4A3D2A; --primary:#A8BC6A; --primary-ink:#D3E0A3; --primary-soft:#39411F;
+--amber:#E8B45A; --amber-bg:#453311; --green:#9CCB6B; --green-bg:#2C3E1C;
+--red:#E88A76; --red-bg:#4A241D; --paper-line:rgba(243,234,211,.06); --margin-line:rgba(232,138,118,.20);
 }
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{
-margin:0; background:var(--bg); color:var(--ink);
+margin:0; color:var(--ink);
+background-color:var(--bg);
+background-image:linear-gradient(var(--margin-line),var(--margin-line)),repeating-linear-gradient(transparent,transparent 31px,var(--paper-line) 32px);
+background-size:1px 100%,100% 32px; background-position:44px 0,0 0; background-repeat:no-repeat,repeat;
 font-family:"Plus Jakarta Sans","Noto Sans Devanagari",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
 padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
 -webkit-tap-highlight-color:transparent;
@@ -39,7 +42,7 @@ button,select{min-height:44px}
 a{color:var(--primary-ink); font-weight:700}
 .wrap{max-width:880px; margin:0 auto; padding:20px 16px 56px}
 .hero{padding:14px 2px 6px}
-.hero h1{font-size:clamp(28px,6vw,42px); line-height:1.12; margin:0 0 10px; letter-spacing:-.02em; font-weight:800}
+.hero h1{font-family:"Playfair Display",Georgia,"Times New Roman",serif;font-size:clamp(30px,6.5vw,44px); line-height:1.12; margin:0 0 10px; letter-spacing:-.02em; font-weight:800}
 .hero h1 em{font-style:normal; color:var(--primary)}
 .hero p{margin:0; color:var(--muted); font-size:16px; line-height:1.65; max-width:640px}
 .hero p strong{color:var(--ink)}
@@ -49,8 +52,8 @@ font-size:13px; font-weight:800; border-radius:999px; padding:7px 13px; margin-b
 .step{display:flex; align-items:center; gap:8px; background:var(--surface); border:1px solid var(--line); border-radius:999px; padding:7px 13px 7px 8px; font-size:13.5px; font-weight:600}
 .step b{width:24px; height:24px; border-radius:50%; background:var(--primary-soft); color:var(--primary-ink); display:grid; place-items:center; font-size:12.5px; font-family:"IBM Plex Mono",monospace}
 .step.done b{background:var(--green-bg); color:var(--green)}
-.card{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:20px; margin-top:16px}
-.card h2{margin:0 0 4px; font-size:19px; letter-spacing:-.01em}
+.card{background:var(--surface); border:1px solid var(--line); border-left:4px solid var(--primary-soft); border-radius:var(--radius); padding:20px; margin-top:16px; box-shadow:0 6px 20px rgba(59,47,35,.08)}
+.card h2{font-family:"Playfair Display",Georgia,serif;margin:0 0 4px; font-size:21px; letter-spacing:-.01em}
 .card .sub{margin:0 0 14px; color:var(--muted); font-size:14px; line-height:1.6}
 .key-row{display:flex; gap:10px; flex-wrap:wrap}
 .key-row input[type="password"], .key-row input[type="text"]{
@@ -78,7 +81,7 @@ textarea:focus{outline:none; border-color:var(--primary)}
 .row-actions{display:flex; gap:10px; flex-wrap:wrap; margin-top:12px}
 .btn{border:none; cursor:pointer; border-radius:12px; font-weight:700; font-size:15px; padding:12px 20px; min-height:48px; display:inline-flex; align-items:center; justify-content:center; gap:8px; text-decoration:none}
 .btn-primary{background:var(--primary); color:#fff}
-@media (prefers-color-scheme: dark){ .btn-primary{color:#12142A} }
+@media (prefers-color-scheme: dark){ .btn-primary{color:#221C14} }
 .btn-primary:disabled{opacity:.45; cursor:not-allowed}
 .btn-ghost{background:var(--surface); color:var(--ink); border:1.5px solid var(--line)}
 .btn-soft{background:var(--primary-soft); color:var(--primary-ink)}
@@ -105,7 +108,7 @@ textarea:focus{outline:none; border-color:var(--primary)}
 .pills{display:flex; gap:8px; flex-wrap:wrap}
 .pill{border:1.5px solid var(--line); background:var(--surface); color:var(--ink); border-radius:999px; padding:10px 18px; font-size:15px; font-weight:700; cursor:pointer; min-height:44px}
 .pill[aria-pressed="true"]{background:var(--primary); border-color:var(--primary); color:#fff}
-@media (prefers-color-scheme: dark){ .pill[aria-pressed="true"]{color:#12142A} }
+@media (prefers-color-scheme: dark){ .pill[aria-pressed="true"]{color:#221C14} }
 .pill .hint{font-weight:500; opacity:.75; font-size:12.5px}
 input[type="range"]{width:100%; accent-color:var(--primary); height:44px}
 .range-row{display:flex; align-items:center; gap:14px}
@@ -160,20 +163,20 @@ input[type="range"]{width:100%; accent-color:var(--primary); height:44px}
 .tips{margin:0; padding-left:19px; color:var(--muted); font-size:14.5px; line-height:1.8}
 .tips b{color:var(--ink)}
 footer{color:var(--muted); font-size:13px; text-align:center; margin-top:26px; line-height:1.65}
-.topbar{position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:1px solid var(--line)}
+.topbar{position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:2px solid var(--line);box-shadow:0 2px 10px rgba(59,47,35,.06)}
 .topbar-inner{max-width:880px;margin:0 auto;padding:11px 16px;display:flex;align-items:center;gap:14px}
-.logo{font-weight:800;font-size:19px;letter-spacing:-.02em;text-decoration:none;color:var(--ink)}
+.logo{font-family:"Playfair Display",Georgia,serif;font-weight:800;font-size:20px;letter-spacing:-.02em;text-decoration:none;color:var(--ink)}
 .logo span{color:var(--primary)}
 .topnav{margin-left:auto;display:flex;gap:2px;align-items:center}
 .topnav a{font-size:14px;font-weight:600;color:var(--muted);text-decoration:none;padding:8px 10px;border-radius:8px}
 .topnav a:hover{color:var(--ink);background:var(--surface2)}
 .topnav a.cta{background:var(--primary);color:#fff}
-@media (prefers-color-scheme: dark){.topnav a.cta{color:#12142A}}
+@media (prefers-color-scheme: dark){.topnav a.cta{color:#221C14}}
 @media (max-width:560px){.topnav a:not(.cta){display:none}}
 .features{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 @media (max-width:640px){.features{grid-template-columns:1fr}}
-.feat{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--bg)}
-.feat h3{margin:0 0 6px;font-size:15.5px}
+.feat{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--surface);box-shadow:0 3px 12px rgba(59,47,35,.05)}
+.feat h3{font-family:"Playfair Display",Georgia,serif;margin:0 0 6px;font-size:16.5px}
 .feat p{margin:0;color:var(--muted);font-size:14px;line-height:1.6}
 details.faq{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-top:10px;background:var(--bg)}
 details.faq summary{font-weight:700;cursor:pointer;font-size:15px}
