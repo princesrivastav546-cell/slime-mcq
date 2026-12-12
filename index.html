@@ -191,6 +191,10 @@ footer{color:var(--muted); font-size:13px; text-align:center; margin-top:26px; l
 .hist-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:11px}
 .hist-actions .btn{padding:9px 14px;min-height:44px;font-size:14px}
 .hist-empty{border:1.5px dashed var(--line);border-radius:13px;padding:18px 15px;margin-top:12px;color:var(--muted);font-size:14.5px;line-height:1.65;text-align:center;background:var(--bg)}
+.hist-player-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px}
+.hist-player-head h2{margin:0;font-size:19px;word-break:break-word;flex:1;min-width:160px}
+.hist-player-head .btn{min-height:48px}
+#historyPlayer #moreBtn,#historyPlayer #newTestBtn{display:none}
 </style>
 </head>
 <body id="top">
@@ -342,7 +346,7 @@ Never share your key — it is the key to your account.
 <div class="status" id="genStatus" role="status"></div>
 </div>
 </section>
-<section class="card" id="quizCard">
+<div id="homeQuizSlot"><section class="card" id="quizCard">
 <div class="quiz-top">
 <span class="qcount" id="qCount">Question 1 / 20</span>
 <span class="score-chip" id="liveScore">Score: 0</span>
@@ -380,13 +384,17 @@ Never share your key — it is the key to your account.
 <button class="btn btn-ghost" id="downloadBtn2" type="button">Download MCQs + Answer Key (.txt)</button>
 <button class="btn btn-soft" id="backTopBtn" type="button">Back to Top</button>
 </div>
-</section>
+</section></div>
 </main>
 <section class="view" id="historyView" hidden>
 <section class="card" id="historyCard">
 <div class="hist-head"><div><h2>History</h2><p class="sub" style="margin-bottom:0">Your last 20 quizzes, saved in this browser only.</p></div><button class="btn btn-ghost" id="clearHistoryBtn" type="button" style="display:none">Clear all history</button></div>
 <div id="historyList"></div>
 </section>
+<div id="historyPlayer" hidden>
+<div class="hist-player-head"><button class="btn btn-soft" id="backToHistoryBtn" type="button">← Back to history list</button><h2 id="historyPlayerTitle">History quiz</h2></div>
+<div id="historyQuizSlot"></div>
+</div>
 </section>
 <footer>Your PDF goes directly to Groq or Gemini — this page has no server. Keys and history stay in this browser only.</footer>
 <nav class="bottomnav" aria-label="Main"><div class="bottomnav-inner"><button class="view-tab" type="button" data-view="home" aria-selected="true">⌂ Home</button><button class="view-tab" type="button" data-view="history" aria-selected="false">◷ History <span class="hist-count" id="histCount" style="display:none">0</span></button></div></nav>
@@ -427,7 +435,11 @@ routeOverride: false,
 ocrText: "",
 ocrLang: "",
 genNote: "",
-historyId: ""
+historyId: "",
+view: "home",
+quizLocation: "home",
+homeSnapshot: null,
+histSnapshot: null
 };
 function shuffle(arr){
 var a = arr.slice();
@@ -462,6 +474,7 @@ var storageWorks = true;
 var discoveredModels = [];
 var discoveredForKey = "";
 function showView(name){
+state.view = name;
 var hist = name === "history";
 $("homeView").hidden = hist;
 $("historyView").hidden = !hist;
@@ -1525,10 +1538,70 @@ saveHistoryList(list);
 renderHistory();
 } catch(e){}
 }
+function captureQuiz(){
+if (!state.questions.length) return null;
+return {
+questions: JSON.parse(JSON.stringify(state.questions)),
+answers: state.answers.slice(), checked: state.checked.slice(),
+current: state.current, mode: state.mode, historyId: state.historyId,
+sourceName: state.sourceName,
+quizShow: $("quizCard").classList.contains("show"),
+resultShow: $("resultCard").classList.contains("show"),
+reviewShow: $("reviewCard").classList.contains("show"),
+scoreNum: $("scoreNum").textContent, scoreTotal: $("scoreTotal").textContent,
+scorePct: $("scorePct").textContent, scoreMsg: $("scoreMsg").textContent
+};
+}
+function restoreQuiz(snap){
+if (!snap){
+state.questions = []; state.answers = []; state.checked = [];
+state.current = 0; state.historyId = "";
+$("quizCard").classList.remove("show");
+$("resultCard").classList.remove("show");
+$("reviewCard").classList.remove("show");
+return;
+}
+state.questions = JSON.parse(JSON.stringify(snap.questions));
+state.answers = snap.answers.slice(); state.checked = snap.checked.slice();
+state.current = Math.min(snap.current, state.questions.length - 1);
+state.mode = snap.mode; state.historyId = snap.historyId;
+state.sourceName = snap.sourceName;
+var pills = $("modePills").querySelectorAll(".pill");
+for (var j = 0; j < pills.length; j++) pills[j].setAttribute("aria-pressed", pills[j].getAttribute("data-mode") === state.mode ? "true" : "false");
+$("scoreNum").textContent = snap.scoreNum; $("scoreTotal").textContent = snap.scoreTotal;
+$("scorePct").textContent = snap.scorePct; $("scoreMsg").textContent = snap.scoreMsg;
+$("quizCard").classList.toggle("show", !!snap.quizShow);
+$("resultCard").classList.toggle("show", !!snap.resultShow);
+$("reviewCard").classList.toggle("show", !!snap.reviewShow);
+if (state.questions.length) renderQuestion();
+if (snap.resultShow || snap.reviewShow) buildReview();
+}
+function moveQuizCards(slot){
+slot.appendChild($("quizCard"));
+slot.appendChild($("resultCard"));
+slot.appendChild($("reviewCard"));
+}
+function closeHistoryPlayer(){
+if (state.quizLocation !== "history") return;
+state.histSnapshot = captureQuiz();
+moveQuizCards($("homeQuizSlot"));
+state.quizLocation = "home";
+$("historyPlayer").hidden = true;
+$("historyCard").hidden = false;
+restoreQuiz(state.homeSnapshot);
+renderHistory();
+}
 function reopenHistory(id){
 var list = loadHistory(), entry = null;
 for (var i = 0; i < list.length; i++) if (list[i].id === id) entry = list[i];
 if (!entry) return;
+if (state.quizLocation !== "history") state.homeSnapshot = captureQuiz();
+moveQuizCards($("historyQuizSlot"));
+state.quizLocation = "history";
+$("historyPlayerTitle").textContent = entry.source || "History quiz";
+if (state.histSnapshot && state.histSnapshot.historyId === entry.id){
+restoreQuiz(state.histSnapshot);
+} else {
 state.questions = JSON.parse(JSON.stringify(entry.questions));
 state.answers = state.questions.map(function(){ return null; });
 state.checked = state.questions.map(function(){ return false; });
@@ -1544,9 +1617,16 @@ $("resultCard").classList.remove("show");
 $("reviewCard").classList.remove("show");
 $("quizCard").classList.add("show");
 renderQuestion();
-showView("home");
-$("quizCard").scrollIntoView({ behavior: "smooth", block: "start" });
 }
+$("historyCard").hidden = true;
+$("historyPlayer").hidden = false;
+showView("history");
+window.scrollTo({ top: 0, behavior: "smooth" });
+}
+$("backToHistoryBtn").addEventListener("click", function(){
+closeHistoryPlayer();
+window.scrollTo({ top: 0, behavior: "smooth" });
+});
 $("historyList").addEventListener("click", function(ev){
 var btn = ev.target.closest ? ev.target.closest("[data-hist]") : null;
 if (!btn) return;
@@ -1555,6 +1635,8 @@ if (act === "reopen") reopenHistory(id);
 else if (act === "delete"){
 saveHistoryList(loadHistory().filter(function(e){ return e.id !== id; }));
 if (state.historyId === id) state.historyId = "";
+if (state.histSnapshot && state.histSnapshot.historyId === id) state.histSnapshot = null;
+if (state.homeSnapshot && state.homeSnapshot.historyId === id) state.homeSnapshot.historyId = "";
 renderHistory();
 } else if (act === "download"){
 var list = loadHistory();
@@ -1564,11 +1646,13 @@ for (var i = 0; i < list.length; i++) if (list[i].id === id) downloadSet(list[i]
 $("clearHistoryBtn").addEventListener("click", function(){
 if (!confirm("Clear all quiz history saved in this browser?")) return;
 try { localStorage.removeItem(HISTORY_STORAGE); } catch(e){}
-state.historyId = "";
+state.historyId = ""; state.histSnapshot = null;
+if (state.homeSnapshot) state.homeSnapshot.historyId = "";
 renderHistory();
 });
 function generate(){
 if (state.generating) return;
+if (state.quizLocation === "history") closeHistoryPlayer();
 if (!state.sourceKind){
 setStatus($("genStatus"), "First upload a PDF or paste text in step 2.", "err");
 $("sourceCard").scrollIntoView({ behavior: "smooth", block: "start" });
