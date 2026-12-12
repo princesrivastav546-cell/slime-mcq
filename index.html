@@ -40,7 +40,25 @@ padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
 button,select,input,textarea{font-family:inherit}
 button,select{min-height:44px}
 a{color:var(--primary-ink); font-weight:700}
-.wrap{max-width:880px; margin:0 auto; padding:20px 16px 56px}
+.wrap{max-width:880px; margin:0 auto; padding:14px 16px 96px}
+.view[hidden]{display:none!important}
+.key-head{display:flex;align-items:flex-start;gap:10px;justify-content:space-between}
+.key-head h2{margin:0}
+#keySummary{margin:2px 0 0;color:var(--muted);font-size:13.5px;line-height:1.5}
+.key-toggle{flex:none;padding:9px 15px;min-height:44px}
+#keyBody{margin-top:14px}
+#keyBody[hidden]{display:none!important}
+.key-label{font-size:13px;font-weight:800;letter-spacing:.06em;color:var(--muted);margin:16px 0 8px}
+.key-label:first-child{margin-top:0}
+details.mini{margin-top:10px}
+details.mini summary{font-weight:700;cursor:pointer;font-size:14px;min-height:44px;display:flex;align-items:center;color:var(--primary-ink)}
+.bottomnav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--surface);border-top:2px solid var(--line);box-shadow:0 -3px 14px rgba(59,47,35,.10);padding-bottom:env(safe-area-inset-bottom,0px)}
+.bottomnav-inner{max-width:880px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px 16px}
+.view-tab{border:1.5px solid transparent;background:none;color:var(--muted);font-size:16px;font-weight:800;border-radius:13px;min-height:54px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+.view-tab[aria-selected="true"]{background:var(--primary);color:#fff}
+@media (prefers-color-scheme: dark){.view-tab[aria-selected="true"]{color:#221C14}}
+.hist-count{background:var(--primary-soft);color:var(--primary-ink);border-radius:999px;font-size:12.5px;padding:2px 9px;font-family:"IBM Plex Mono",monospace}
+.view-tab[aria-selected="true"] .hist-count{background:rgba(255,255,255,.25);color:inherit}
 .hero{padding:14px 2px 6px}
 .hero h1{font-family:"Playfair Display",Georgia,"Times New Roman",serif;font-size:clamp(30px,6.5vw,44px); line-height:1.12; margin:0 0 10px; letter-spacing:-.02em; font-weight:800}
 .hero h1 em{font-style:normal; color:var(--primary)}
@@ -86,6 +104,7 @@ textarea:focus{outline:none; border-color:var(--primary)}
 .btn-ghost{background:var(--surface); color:var(--ink); border:1.5px solid var(--line)}
 .btn-soft{background:var(--primary-soft); color:var(--primary-ink)}
 .btn-big{width:100%; font-size:16.5px; padding:15px 20px; border-radius:14px}
+@media (max-width:640px){.stats{grid-template-columns:repeat(3,1fr)}}
 .stats{display:none; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:14px}
 .stats.show{display:grid}
 .stat{background:var(--bg); border:1px solid var(--line); border-radius:12px; padding:12px 8px; text-align:center}
@@ -153,15 +172,6 @@ input[type="range"]{width:100%; accent-color:var(--primary); height:44px}
 .rev-item .yours.good{color:var(--green); font-weight:600}
 .rev-item .right-ans{color:var(--green); font-weight:600}
 .rev-item .src{color:var(--muted); font-size:13.5px}
-.grid2{display:grid; grid-template-columns:1fr 1fr; gap:16px}
-@media (max-width:640px){ .grid2{grid-template-columns:1fr} .stats{grid-template-columns:repeat(3,1fr)} }
-.need-list{list-style:none; margin:0; padding:0; display:grid; gap:12px}
-.need-list li{display:flex; gap:11px; font-size:14.5px; line-height:1.6}
-.need-list .n{flex:none; width:26px; height:26px; border-radius:8px; background:var(--primary-soft); color:var(--primary-ink); display:grid; place-items:center; font-weight:800; font-size:13px; font-family:"IBM Plex Mono",monospace}
-.need-list b{display:block; font-size:15px}
-.need-list span{color:var(--muted)}
-.tips{margin:0; padding-left:19px; color:var(--muted); font-size:14.5px; line-height:1.8}
-.tips b{color:var(--ink)}
 footer{color:var(--muted); font-size:13px; text-align:center; margin-top:26px; line-height:1.65}
 .topbar{position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:2px solid var(--line);box-shadow:0 2px 10px rgba(59,47,35,.06)}
 .topbar-inner{max-width:880px;margin:0 auto;padding:11px 16px;display:flex;align-items:center;gap:14px}
@@ -173,14 +183,6 @@ footer{color:var(--muted); font-size:13px; text-align:center; margin-top:26px; l
 .topnav a.cta{background:var(--primary);color:#fff}
 @media (prefers-color-scheme: dark){.topnav a.cta{color:#221C14}}
 @media (max-width:560px){.topnav a:not(.cta){display:none}}
-.features{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-@media (max-width:640px){.features{grid-template-columns:1fr}}
-.feat{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--surface);box-shadow:0 3px 12px rgba(59,47,35,.05)}
-.feat h3{font-family:"Playfair Display",Georgia,serif;margin:0 0 6px;font-size:16.5px}
-.feat p{margin:0;color:var(--muted);font-size:14px;line-height:1.6}
-details.faq{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-top:10px;background:var(--bg)}
-details.faq summary{font-weight:700;cursor:pointer;font-size:15px}
-details.faq p{color:var(--muted);font-size:14.5px;line-height:1.65;margin:10px 0 0}
 .hist-head{display:flex;align-items:flex-start;gap:12px;justify-content:space-between;flex-wrap:wrap}
 .hist-item{border:1px solid var(--line);border-left:4px solid var(--primary-soft);border-radius:13px;padding:14px 15px;margin-top:12px;background:var(--bg)}
 .hist-item h3{margin:0 0 4px;font-size:15.5px;word-break:break-word}
@@ -192,15 +194,12 @@ details.faq p{color:var(--muted);font-size:14.5px;line-height:1.65;margin:10px 0
 </style>
 </head>
 <body id="top">
-<header class="topbar"><div class="topbar-inner"><a class="logo" href="#top">PDF<span>2</span>MCQ</a><nav class="topnav"><a href="#historyCard">History</a><a href="#features">Features</a><a href="#how">How it works</a><a href="#faq">FAQ</a><a class="cta" href="#keyCard">Get started</a></nav></div></header>
+<header class="topbar"><div class="topbar-inner"><button class="logo view-tab-logo" type="button" data-view="home" style="background:none;border:none;cursor:pointer;padding:6px 2px;min-height:44px">PDF<span>2</span>MCQ</button><nav class="topnav" aria-label="Main"><button class="view-tab" type="button" data-view="home" aria-selected="true" style="min-height:44px;font-size:15px;padding:8px 18px">Home</button><button class="view-tab" type="button" data-view="history" aria-selected="false" style="min-height:44px;font-size:15px;padding:8px 18px">History</button></nav></div></header>
 <div class="wrap">
+<main class="view" id="homeView">
 <header class="hero">
-<div class="ai-badge">
-<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8z"/><path d="M19 15l.9 3.1L23 19l-3.1.9L19 23l-.9-3.1L15 19l3.1-.9z"/></svg>
-AI VERSION · GEMINI + GROQ
-</div>
 <h1>Upload a PDF, get a <em>ready-made MCQ test.</em></h1>
-<p>Turn any PDF into exam-ready multiple-choice questions. <strong>Text PDFs go to Groq first</strong> for fast results. <strong>Scanned or photo PDFs — and PDFs with broken Hindi text — go straight to Gemini</strong>, which reads the pages directly, so slow OCR is skipped. Add your <strong>free API keys</strong>, upload a PDF, and the tool routes it automatically.</p>
+<p><strong>Text PDF → Groq (fast).</strong> <strong>Scanned PDF → Gemini</strong>, skipping OCR. Keys stay in this browser only.</p>
 <div class="steps">
 <div class="step" id="step1"><b>1</b> Add API keys</div>
 <div class="step" id="step2"><b>2</b> Upload a PDF</div>
@@ -208,13 +207,23 @@ AI VERSION · GEMINI + GROQ
 </div>
 </header>
 <section class="card" id="keyCard">
-<h2>1 · Add your free AI keys — routing is automatic</h2>
-<p class="sub">Keys are free — no card required. <b>Enter each key once; it is saved in this browser only.</b> <b>Add both keys</b> and the tool decides automatically: <b>text PDF → Groq first (fast)</b>, <b>scanned / OCR-needed PDF → straight to Gemini (OCR skipped)</b>. If one provider fails, the other is the backup. You can also switch providers manually below. Keys never leave your device.</p>
-<div class="pills" id="providerPills" role="group" aria-label="AI provider">
-<button class="pill" data-provider="groq" aria-pressed="true" type="button">Groq <span class="hint">· text PDFs first, fast</span></button>
-<button class="pill" data-provider="gemini" aria-pressed="false" type="button">Gemini <span class="hint">· scanned / OCR-needed PDFs</span></button>
+<div class="key-head"><div><h2>1 · Add your free AI keys</h2><p id="keySummary">Free keys, no card. Saved in this browser only.</p></div><button class="btn btn-ghost key-toggle" id="keyToggle" type="button" aria-expanded="true">Hide</button></div>
+<div id="keyBody">
+<div class="key-label">GROQ KEY · for text PDFs (fast)</div>
+<div id="groqPanel">
+<div class="key-row">
+<input type="password" id="groqApiKey" placeholder="Paste your Groq API key here (gsk_…)" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Groq API key">
+<button class="btn btn-ghost" id="toggleGroqKey" type="button">Show</button>
+<button class="btn btn-soft" id="testGroqKey" type="button">Check key</button>
+<button class="btn btn-ghost" id="forgetGroqKey" type="button" style="display:none">Remove saved key</button>
 </div>
-<div id="geminiPanel" style="margin-top:16px; display:none">
+<div class="status" id="groqKeyStatus" role="status"></div>
+<details class="mini"><summary>Where do I get a Groq key?</summary><p class="note">
+Open <a href="https://console.groq.com/keys" target="_blank" rel="noopener">console.groq.com/keys</a> → create a free account (no card required) → <b>Create API Key</b> → copy it and paste it above.
+</p></details>
+</div>
+<div class="key-label">GEMINI KEY · for scanned PDFs</div>
+<div id="geminiPanel">
 <div class="key-row">
 <input type="password" id="apiKey" placeholder="Paste your Gemini API key here" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Gemini API key">
 <button class="btn btn-ghost" id="toggleKey" type="button">Show</button>
@@ -222,12 +231,11 @@ AI VERSION · GEMINI + GROQ
 <button class="btn btn-ghost" id="forgetKey" type="button" style="display:none">Remove saved key</button>
 </div>
 <div class="status" id="keyStatus" role="status"></div>
-<p class="note">
-<b>Where do I get a Gemini key?</b>
+<details class="mini"><summary>Where do I get a Gemini key?</summary><p class="note">
 Open <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> → sign in with your Google account → <b>Create API key</b> → copy it and paste it above. It takes about a minute.
 Never share your key — it is the key to your account.
-</p>
-<div class="setting">
+</p></details>
+<details class="mini"><summary>Gemini model: Auto (recommended)</summary><div class="setting" style="margin-top:8px">
 <div class="lab">GEMINI MODEL</div>
 <select id="modelSelect" aria-label="Gemini model">
 <option value="auto" selected>Auto — best model available on your key (recommended)</option>
@@ -236,27 +244,14 @@ Never share your key — it is the key to your account.
 <option value="gemini-2.5-flash">gemini-2.5-flash</option>
 <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite</option>
 </select>
-<p class="note" id="modelNote">Keep the model on <b>Auto</b> — the tool finds the best model available on your key. If one model fails, the next available model is tried automatically.</p>
+<p class="note" id="modelNote">Keep <b>Auto</b> — the best model on your key is found automatically.</p>
+</div></details>
 </div>
-</div>
-<div id="groqPanel" style="margin-top:16px">
-<div class="key-row">
-<input type="password" id="groqApiKey" placeholder="Paste your Groq API key here (gsk_…)" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Groq API key">
-<button class="btn btn-ghost" id="toggleGroqKey" type="button">Show</button>
-<button class="btn btn-soft" id="testGroqKey" type="button">Check key</button>
-<button class="btn btn-ghost" id="forgetGroqKey" type="button" style="display:none">Remove saved key</button>
-</div>
-<div class="status" id="groqKeyStatus" role="status"></div>
-<p class="note">
-<b>Where do I get a Groq key?</b>
-Open <a href="https://console.groq.com/keys" target="_blank" rel="noopener">console.groq.com/keys</a> → create a free account (no card required) → <b>Create API Key</b> → copy it and paste it above.
-</p>
-<p class="note">Groq runs first for <b>text PDFs</b> (model: <b>GPT-OSS 120B</b>, backup 20B) — that is why it is fast. <b>Scanned/photo PDFs and PDFs with broken Hindi text are not sent to Groq; they are redirected straight to Gemini</b> and the slow scan (OCR) is skipped. Only if there is no Gemini key, or Gemini fails, does the backup use Groq Hindi/English scan (OCR) — which is slow.</p>
 </div>
 </section>
 <section class="card" id="sourceCard">
 <h2>2 · Upload a PDF</h2>
-<p class="sub">Hindi, English, scanned or photo PDFs all work — <b>even 30 pages</b>. On upload, the tool checks automatically: <b>clean text → Groq first (fast)</b>; <b>no text, or broken Hindi text (OCR-needed) → straight to Gemini</b> — OCR is skipped, so scanned PDFs are fast too. For scanned PDFs over 14 MB, photos of the first, middle and last pages are sent to Gemini.</p>
+<p class="sub">Hindi, English, scanned or photo PDF — even 30 pages. Routing is automatic.</p>
 <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="Choose a PDF file">
 <div class="dz-icon" aria-hidden="true">
 <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M12 18v-6"/><path d="M9 15l3 3 3-3"/></svg>
@@ -277,15 +272,6 @@ Open <a href="https://console.groq.com/keys" target="_blank" rel="noopener">cons
 <div class="stat"><div class="num" id="stSize">—</div><div class="lbl">SIZE</div></div>
 <div class="stat"><div class="num" id="stMode">AI</div><div class="lbl">READING MODE</div></div>
 </div>
-<div class="setting">
-<div class="lab">SCAN LANGUAGE — BACKUP ONLY (OCR)</div>
-<div class="pills" id="scanLangPills" role="group" aria-label="Scan language">
-<button class="pill" data-scanlang="hin+eng" aria-pressed="true" type="button">Both <span class="hint">· Hindi + English</span></button>
-<button class="pill" data-scanlang="hin" aria-pressed="false" type="button">हिंदी <span class="hint">· Hindi only</span></button>
-<button class="pill" data-scanlang="eng" aria-pressed="false" type="button">English <span class="hint">· English only</span></button>
-</div>
-<p class="note">This is normally not used at all — <b>scanned / OCR-needed PDFs go straight to Gemini and OCR is skipped.</b> This setting only matters if there is no Gemini key, or Gemini fails, and the backup has to scan with Groq. Keep <b>Both</b> (Hindi + English) so mixed pages are read, but note that scanning is slow.</p>
-</div>
 <div class="or-row">OR</div>
 <textarea id="pasteBox" placeholder="No PDF? Paste your notes here — Hindi or English — and the AI will create MCQs from them."></textarea>
 <div class="row-actions">
@@ -295,7 +281,7 @@ Open <a href="https://console.groq.com/keys" target="_blank" rel="noopener">cons
 </section>
 <section class="card" id="settingsCard">
 <h2>3 · Set up your test</h2>
-<p class="sub">Choose how many MCQs, in which language and at which level — then press Generate. The AI may take 20–60 seconds.</p>
+<p class="sub">Pick your options, then press Generate. The AI may take 20–60 seconds.</p>
 <div class="setting">
 <div class="lab">HOW MANY MCQs?</div>
 <div class="pills" id="countPills">
@@ -332,6 +318,23 @@ Open <a href="https://console.groq.com/keys" target="_blank" rel="noopener">cons
 <button class="pill" data-mode="practice" aria-pressed="true" type="button">Practice <span class="hint">· instant answer + reason</span></button>
 <button class="pill" data-mode="exam" aria-pressed="false" type="button">Exam <span class="hint">· score at the end</span></button>
 </div>
+</div>
+<div class="setting">
+<div class="lab">AI PROVIDER</div>
+<div class="pills" id="providerPills" role="group" aria-label="AI provider">
+<button class="pill" data-provider="groq" aria-pressed="true" type="button">Groq <span class="hint">· text PDFs, fast</span></button>
+<button class="pill" data-provider="gemini" aria-pressed="false" type="button">Gemini <span class="hint">· scanned PDFs</span></button>
+</div>
+<p class="note">Leave it as it is — routing is automatic. Tap only to force one provider.</p>
+</div>
+<div class="setting">
+<div class="lab">SCAN LANGUAGE · backup only</div>
+<div class="pills" id="scanLangPills" role="group" aria-label="Scan language">
+<button class="pill" data-scanlang="hin+eng" aria-pressed="true" type="button">Both <span class="hint">· Hindi + English</span></button>
+<button class="pill" data-scanlang="hin" aria-pressed="false" type="button">हिंदी <span class="hint">· Hindi only</span></button>
+<button class="pill" data-scanlang="eng" aria-pressed="false" type="button">English <span class="hint">· English only</span></button>
+</div>
+<p class="note">Only used as a slow backup if Gemini is unavailable. Keep <b>Both</b>.</p>
 </div>
 <div style="margin-top:22px">
 <button class="btn btn-primary btn-big" id="generateBtn" type="button">Generate MCQs with AI</button>
@@ -371,44 +374,22 @@ Open <a href="https://console.groq.com/keys" target="_blank" rel="noopener">cons
 </section>
 <section class="card" id="reviewCard">
 <h2>Answer Key &amp; Review</h2>
-<p class="sub">Each question shows the reason (explanation) for the correct answer — read it to fix your mistakes.</p>
+<p class="sub">Correct answers with explanations.</p>
 <div id="reviewList"></div>
 <div class="row-actions" style="margin-top:18px">
 <button class="btn btn-ghost" id="downloadBtn2" type="button">Download MCQs + Answer Key (.txt)</button>
 <button class="btn btn-soft" id="backTopBtn" type="button">Back to Top</button>
 </div>
 </section>
+</main>
+<section class="view" id="historyView" hidden>
 <section class="card" id="historyCard">
-<div class="hist-head"><div><h2>History</h2><p class="sub" style="margin-bottom:0">Your last 20 quizzes, saved in this browser only. Reopen one to practise again.</p></div><button class="btn btn-ghost" id="clearHistoryBtn" type="button" style="display:none">Clear all history</button></div>
+<div class="hist-head"><div><h2>History</h2><p class="sub" style="margin-bottom:0">Your last 20 quizzes, saved in this browser only.</p></div><button class="btn btn-ghost" id="clearHistoryBtn" type="button" style="display:none">Clear all history</button></div>
 <div id="historyList"></div>
 </section>
-<section class="card" id="features">
-<h2>Why use this tool?</h2>
-<p class="sub">Built for exam preparation — fast, free and private.</p>
-<div class="features">
-<div class="feat"><h3>Fast, automatic routing</h3><p>Text PDFs go to Groq first; scanned PDFs go straight to Gemini vision. Slow phone OCR is skipped in the normal path.</p></div>
-<div class="feat"><h3>Free API keys</h3><p>Works with free Gemini and Groq keys — no card required. Your keys stay in your browser only.</p></div>
-<div class="feat"><h3>Hindi &amp; English</h3><p>Create MCQs in Hindi (Devanagari), English, or automatically in your PDF's own language.</p></div>
-<div class="feat"><h3>Practice &amp; Exam modes</h3><p>Practise with instant answers and explanations, or take an exam-style test and review the full answer key.</p></div>
-</div>
 </section>
-<section class="card" id="how">
-<h2>How it works</h2>
-<p class="sub">Three steps — from PDF to test in under a minute.</p>
-<ul class="tips">
-<li><b>Add your free keys</b> — one Gemini key and one Groq key, saved only in this browser.</li>
-<li><b>Upload a PDF or paste text</b> — the tool detects scanned PDFs and routes them to Gemini; text PDFs go to Groq.</li>
-<li><b>Generate and practise</b> — choose 5–50 MCQs, a language and a difficulty, then take the test and download the answer key.</li>
-</ul>
-</section>
-<section class="card" id="faq">
-<h2>Frequently asked questions</h2>
-<details class="faq"><summary>Is this tool free?</summary><p>Yes. It uses the free tiers of Google Gemini (AI Studio) and Groq — neither needs a card. Usage counts against your own free quota.</p></details>
-<details class="faq"><summary>Why are scanned PDFs fast now?</summary><p>Scanned or photo PDFs go straight to Gemini vision, which reads the page images directly. The slow phone OCR step is skipped. A Gemini key is needed for this fast path.</p></details>
-<details class="faq"><summary>What happens if a provider fails?</summary><p>The other provider acts as the backup automatically, if its key is saved. If you see a quota error, wait a few minutes or switch providers.</p></details>
-<details class="faq"><summary>Are my PDF and keys private?</summary><p>This page has no server. Your PDF or text is sent directly to Groq or Google Gemini, depending on the routing, and your keys are stored only in this browser. Use “Remove saved key” to delete a key.</p></details>
-</section>
-<footer>When you press Generate, your PDF or text is sent directly to Groq (text PDFs) or Google Gemini (scanned / OCR-needed PDFs), depending on the routing — this page has no server. Both keys stay only in this browser; to remove one, press “Remove saved key” above.<br>PDF to MCQ Tool — free AI-powered exam practice.</footer>
+<footer>Your PDF goes directly to Groq or Gemini — this page has no server. Keys and history stay in this browser only.</footer>
+<nav class="bottomnav" aria-label="Main"><div class="bottomnav-inner"><button class="view-tab" type="button" data-view="home" aria-selected="true">⌂ Home</button><button class="view-tab" type="button" data-view="history" aria-selected="false">◷ History <span class="hist-count" id="histCount" style="display:none">0</span></button></div></nav>
 </div>
 <script>
 (function(){
@@ -480,11 +461,37 @@ var PROVIDER_STORAGE = "pdf-to-mcq-provider";
 var storageWorks = true;
 var discoveredModels = [];
 var discoveredForKey = "";
+function showView(name){
+var hist = name === "history";
+$("homeView").hidden = hist;
+$("historyView").hidden = !hist;
+document.querySelectorAll("[data-view]").forEach(function(b){
+if (b.classList.contains("view-tab")) b.setAttribute("aria-selected", b.getAttribute("data-view") === name ? "true" : "false");
+});
+if (hist) renderHistory();
+window.scrollTo({ top: 0, behavior: "smooth" });
+}
+document.querySelectorAll("[data-view]").forEach(function(b){
+b.addEventListener("click", function(){ showView(b.getAttribute("data-view")); });
+});
+function setKeyCollapsed(collapsed){
+$("keyBody").hidden = collapsed;
+$("keyToggle").textContent = collapsed ? "Show" : "Hide";
+$("keyToggle").setAttribute("aria-expanded", collapsed ? "false" : "true");
+}
+$("keyToggle").addEventListener("click", function(){ setKeyCollapsed(!$("keyBody").hidden); });
+function refreshKeySummary(){
+var g = getGroqKey().length >= 20, m = getKey().length >= 20;
+$("keySummary").textContent = (g || m)
+? "Saved in this browser" + (g && m ? " — both keys ready ✓" : " — one key ready ✓ Add the other for backup.")
+: "Free keys, no card. Saved in this browser only.";
+}
 function refreshStep1(){
 if (getKey().length >= 20 || getGroqKey().length >= 20)
 $("step1").classList.add("done");
 else
 $("step1").classList.remove("done");
+refreshKeySummary();
 }
 function saveKey(){
 var key = getKey();
@@ -509,8 +516,6 @@ state.provider = provider === "groq" ? "groq" : "gemini";
 $("providerPills").querySelectorAll(".pill").forEach(function(p){
 p.setAttribute("aria-pressed", p.getAttribute("data-provider") === state.provider ? "true" : "false");
 });
-$("geminiPanel").style.display = state.provider === "gemini" ? "" : "none";
-$("groqPanel").style.display = state.provider === "groq" ? "" : "none";
 if (save){
 try { localStorage.setItem(PROVIDER_STORAGE, state.provider); } catch(e){}
 }
@@ -543,6 +548,7 @@ setProvider(savedProvider, false);
 else
 setProvider("groq", false);
 refreshStep1();
+if (saved || savedGroq) setKeyCollapsed(true);
 }
 function wireKeyField(inputId, toggleId, forgetId, statusId, saveFn, storageName, label){
 $(toggleId).addEventListener("click", function(){
@@ -1471,8 +1477,9 @@ function historyLabel(v){ return v ? v.charAt(0).toUpperCase() + v.slice(1) : ""
 function renderHistory(){
 var list = loadHistory(), box = $("historyList");
 $("clearHistoryBtn").style.display = list.length ? "" : "none";
+var hc = $("histCount"); if (hc){ hc.textContent = list.length; hc.style.display = list.length ? "" : "none"; }
 if (!list.length){
-box.innerHTML = '<div class="hist-empty">No history yet. Generate your first quiz above and it will be saved here automatically.</div>';
+box.innerHTML = '<div class="hist-empty">No history yet. Go to Home and generate your first quiz — it will be saved here automatically.</div>';
 return;
 }
 box.innerHTML = list.map(function(e){
@@ -1537,6 +1544,7 @@ $("resultCard").classList.remove("show");
 $("reviewCard").classList.remove("show");
 $("quizCard").classList.add("show");
 renderQuestion();
+showView("home");
 $("quizCard").scrollIntoView({ behavior: "smooth", block: "start" });
 }
 $("historyList").addEventListener("click", function(ev){
@@ -1573,6 +1581,7 @@ if (state.provider === "gemini" && !geminiKey && groqKey) setProvider("groq", tr
 if (state.provider === "groq" && !groqKey && geminiKey) setProvider("gemini", true);
 if (!geminiKey && !groqKey){
 setStatus($("genStatus"), "First add your free API key in step 1 — Gemini or Groq, either one. The AI cannot create MCQs without a key.", "err");
+setKeyCollapsed(false);
 $("keyCard").scrollIntoView({ behavior: "smooth", block: "start" });
 $(state.provider === "groq" ? "groqApiKey" : "apiKey").focus();
 return;
