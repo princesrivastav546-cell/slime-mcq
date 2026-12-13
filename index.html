@@ -11,191 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<style>
-:root{
---bg:#F7F0DF; --surface:#FFFDF4; --surface2:#F1E7CC; --ink:#3B2F23; --muted:#7A6A55;
---line:#E3D5B8; --primary:#5F7027; --primary-ink:#43511B; --primary-soft:#E7EBC8;
---amber:#9A5B13; --amber-bg:#FBE8C3; --green:#4C7A2E; --green-bg:#E2EFC9;
---red:#B33A2B; --red-bg:#F7DAD2; --radius:18px; --paper-line:rgba(95,112,39,.10); --margin-line:rgba(179,58,43,.22); --bottom-padding:0px;
-}
-@media (prefers-color-scheme: dark){
-:root{
---bg:#221C14; --surface:#2E261B; --surface2:#3A3021; --ink:#F3EAD3; --muted:#C2B299;
---line:#4A3D2A; --primary:#A8BC6A; --primary-ink:#D3E0A3; --primary-soft:#39411F;
---amber:#E8B45A; --amber-bg:#453311; --green:#9CCB6B; --green-bg:#2C3E1C;
---red:#E88A76; --red-bg:#4A241D; --paper-line:rgba(243,234,211,.06); --margin-line:rgba(232,138,118,.20);
-}
-}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{
-margin:0; color:var(--ink);
-background-color:var(--bg);
-background-image:linear-gradient(var(--margin-line),var(--margin-line)),repeating-linear-gradient(transparent,transparent 31px,var(--paper-line) 32px);
-background-size:1px 100%,100% 32px; background-position:44px 0,0 0; background-repeat:no-repeat,repeat;
-font-family:"Plus Jakarta Sans","Noto Sans Devanagari",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
-padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
--webkit-tap-highlight-color:transparent;
-}
-button,select,input,textarea{font-family:inherit}
-button,select{min-height:44px}
-a{color:var(--primary-ink); font-weight:700}
-.wrap{max-width:880px; margin:0 auto; padding:14px 16px 96px}
-.view[hidden]{display:none!important}
-.key-head{display:flex;align-items:flex-start;gap:10px;justify-content:space-between}
-.key-head h2{margin:0}
-#keySummary{margin:2px 0 0;color:var(--muted);font-size:13.5px;line-height:1.5}
-.key-toggle{flex:none;padding:9px 15px;min-height:44px}
-#keyBody{margin-top:14px}
-#keyBody[hidden]{display:none!important}
-.key-label{font-size:13px;font-weight:800;letter-spacing:.06em;color:var(--muted);margin:16px 0 8px}
-.key-label:first-child{margin-top:0}
-details.mini{margin-top:10px}
-details.mini summary{font-weight:700;cursor:pointer;font-size:14px;min-height:44px;display:flex;align-items:center;color:var(--primary-ink)}
-.bottomnav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--surface);border-top:2px solid var(--line);box-shadow:0 -3px 14px rgba(59,47,35,.10);padding-bottom:env(safe-area-inset-bottom,0px)}
-.bottomnav-inner{max-width:880px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px 16px}
-.view-tab{border:1.5px solid transparent;background:none;color:var(--muted);font-size:16px;font-weight:800;border-radius:13px;min-height:54px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
-.view-tab[aria-selected="true"]{background:var(--primary);color:#fff}
-@media (prefers-color-scheme: dark){.view-tab[aria-selected="true"]{color:#221C14}}
-.hist-count{background:var(--primary-soft);color:var(--primary-ink);border-radius:999px;font-size:12.5px;padding:2px 9px;font-family:"IBM Plex Mono",monospace}
-.view-tab[aria-selected="true"] .hist-count{background:rgba(255,255,255,.25);color:inherit}
-.hero{padding:14px 2px 6px}
-.hero h1{font-family:"Playfair Display",Georgia,"Times New Roman",serif;font-size:clamp(30px,6.5vw,44px); line-height:1.12; margin:0 0 10px; letter-spacing:-.02em; font-weight:800}
-.hero h1 em{font-style:normal; color:var(--primary)}
-.hero p{margin:0; color:var(--muted); font-size:16px; line-height:1.65; max-width:640px}
-.hero p strong{color:var(--ink)}
-.ai-badge{display:inline-flex; align-items:center; gap:7px; background:var(--primary-soft); color:var(--primary-ink);
-font-size:13px; font-weight:800; border-radius:999px; padding:7px 13px; margin-bottom:14px}
-.steps{display:flex; gap:8px; flex-wrap:wrap; margin:18px 0 4px}
-.step{display:flex; align-items:center; gap:8px; background:var(--surface); border:1px solid var(--line); border-radius:999px; padding:7px 13px 7px 8px; font-size:13.5px; font-weight:600}
-.step b{width:24px; height:24px; border-radius:50%; background:var(--primary-soft); color:var(--primary-ink); display:grid; place-items:center; font-size:12.5px; font-family:"IBM Plex Mono",monospace}
-.step.done b{background:var(--green-bg); color:var(--green)}
-.card{background:var(--surface); border:1px solid var(--line); border-left:4px solid var(--primary-soft); border-radius:var(--radius); padding:20px; margin-top:16px; box-shadow:0 6px 20px rgba(59,47,35,.08)}
-.card h2{font-family:"Playfair Display",Georgia,serif;margin:0 0 4px; font-size:21px; letter-spacing:-.01em}
-.card .sub{margin:0 0 14px; color:var(--muted); font-size:14px; line-height:1.6}
-.key-row{display:flex; gap:10px; flex-wrap:wrap}
-.key-row input[type="password"], .key-row input[type="text"]{
-flex:1 1 240px; min-height:52px; border:1.5px solid var(--line); border-radius:12px; padding:12px 14px;
-font-size:15px; background:var(--bg); color:var(--ink); font-family:"IBM Plex Mono",monospace;
-}
-.key-row input:focus{outline:none; border-color:var(--primary)}
-select{width:100%; max-width:100%; min-height:52px; border:1.5px solid var(--line); border-radius:12px; padding:10px 12px; background:var(--bg); color:var(--ink); font-size:14.5px; font-weight:600}
-.note{font-size:13.5px; color:var(--muted); line-height:1.65; margin-top:12px}
-.note b{color:var(--ink)}
-.dropzone{border:2px dashed var(--line); border-radius:14px; padding:28px 16px; text-align:center; cursor:pointer; transition:border-color .15s, background .15s; background:var(--bg)}
-.dropzone:hover,.dropzone.drag{border-color:var(--primary); background:var(--primary-soft)}
-.dropzone .big{font-size:17px; font-weight:700; margin:10px 0 4px}
-.dropzone .small{color:var(--muted); font-size:13.5px; line-height:1.55}
-.dz-icon{width:52px; height:52px; margin:0 auto; border-radius:14px; background:var(--primary-soft); display:grid; place-items:center; color:var(--primary)}
-.file-chip{display:none; align-items:center; gap:10px; background:var(--surface2); border-radius:12px; padding:12px 14px; margin-top:14px; font-size:14px}
-.file-chip.show{display:flex}
-.file-chip .fname{font-weight:700; word-break:break-all; flex:1}
-.file-chip .fmeta{color:var(--muted); font-size:12.5px; font-family:"IBM Plex Mono",monospace; white-space:nowrap}
-.link-btn{background:none; border:none; color:var(--primary); font-weight:700; cursor:pointer; font-size:14px; padding:10px 6px; min-height:44px}
-.or-row{display:flex; align-items:center; gap:12px; margin:18px 0 12px; color:var(--muted); font-size:12.5px; font-weight:700; letter-spacing:.08em}
-.or-row::before,.or-row::after{content:""; flex:1; height:1px; background:var(--line)}
-textarea{width:100%; min-height:110px; border:1.5px solid var(--line); border-radius:12px; padding:13px 14px; font-size:15px; line-height:1.65; background:var(--bg); color:var(--ink); resize:vertical}
-textarea:focus{outline:none; border-color:var(--primary)}
-.row-actions{display:flex; gap:10px; flex-wrap:wrap; margin-top:12px}
-.btn{border:none; cursor:pointer; border-radius:12px; font-weight:700; font-size:15px; padding:12px 20px; min-height:48px; display:inline-flex; align-items:center; justify-content:center; gap:8px; text-decoration:none}
-.btn-primary{background:var(--primary); color:#fff}
-@media (prefers-color-scheme: dark){ .btn-primary{color:#221C14} }
-.btn-primary:disabled{opacity:.45; cursor:not-allowed}
-.btn-ghost{background:var(--surface); color:var(--ink); border:1.5px solid var(--line)}
-.btn-soft{background:var(--primary-soft); color:var(--primary-ink)}
-.btn-big{width:100%; font-size:16.5px; padding:15px 20px; border-radius:14px}
-@media (max-width:640px){.stats{grid-template-columns:repeat(3,1fr)}}
-.stats{display:none; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:14px}
-.stats.show{display:grid}
-.stat{background:var(--bg); border:1px solid var(--line); border-radius:12px; padding:12px 8px; text-align:center}
-.stat .num{font-family:"IBM Plex Mono",monospace; font-size:19px; font-weight:600}
-.stat .lbl{font-size:11.5px; color:var(--muted); font-weight:600; margin-top:2px}
-.status{font-size:14px; margin-top:12px; line-height:1.6; display:none}
-.status.show{display:block}
-.status.err{color:var(--red); font-weight:600}
-.status.ok{color:var(--green); font-weight:600}
-.status.info{color:var(--muted)}
-.progress{height:8px; background:var(--line); border-radius:99px; overflow:hidden; margin-top:10px; display:none}
-.progress.show{display:block}
-.progress i{display:block; height:100%; width:0%; background:var(--primary); border-radius:99px; transition:width .25s}
-.progress.indet i{width:38%; animation:slide 1.2s ease-in-out infinite alternate}
-@keyframes slide{from{margin-left:0} to{margin-left:62%}}
-@media (prefers-reduced-motion: reduce){ .progress.indet i{animation:none} html{scroll-behavior:auto} }
-.setting{margin-top:18px}
-.setting:first-of-type{margin-top:6px}
-.setting .lab{font-size:13px; font-weight:800; letter-spacing:.06em; color:var(--muted); margin-bottom:9px}
-.pills{display:flex; gap:8px; flex-wrap:wrap}
-.pill{border:1.5px solid var(--line); background:var(--surface); color:var(--ink); border-radius:999px; padding:10px 18px; font-size:15px; font-weight:700; cursor:pointer; min-height:44px}
-.pill[aria-pressed="true"]{background:var(--primary); border-color:var(--primary); color:#fff}
-@media (prefers-color-scheme: dark){ .pill[aria-pressed="true"]{color:#221C14} }
-.pill .hint{font-weight:500; opacity:.75; font-size:12.5px}
-input[type="range"]{width:100%; accent-color:var(--primary); height:44px}
-.range-row{display:flex; align-items:center; gap:14px}
-.range-num{font-family:"IBM Plex Mono",monospace; font-size:22px; font-weight:600; min-width:52px; text-align:center; background:var(--surface2); border-radius:10px; padding:6px 0}
-#quizCard{display:none} #quizCard.show{display:block}
-.quiz-top{display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap}
-.qcount{font-family:"IBM Plex Mono",monospace; font-weight:600; font-size:14px; color:var(--muted)}
-.score-chip{background:var(--amber-bg); color:var(--amber); font-weight:800; font-size:13.5px; border-radius:999px; padding:7px 13px}
-.qbar{height:8px; background:var(--line); border-radius:99px; overflow:hidden; margin:14px 0 20px}
-.qbar i{display:block; height:100%; background:var(--primary); border-radius:99px; transition:width .3s}
-.qtype{font-size:12px; font-weight:800; letter-spacing:.07em; color:var(--primary); margin-bottom:8px}
-.qtext{font-size:19px; line-height:1.6; font-weight:600; margin:0 0 18px}
-.opts{display:grid; gap:10px}
-.opt{text-align:left; border:1.5px solid var(--line); background:var(--surface); color:var(--ink); border-radius:13px; padding:14px 15px; font-size:15.5px; line-height:1.55; cursor:pointer; display:flex; gap:12px; align-items:flex-start; min-height:52px; width:100%}
-.opt .letter{flex:none; width:28px; height:28px; border-radius:8px; background:var(--bg); border:1px solid var(--line); display:grid; place-items:center; font-weight:800; font-size:13.5px; font-family:"IBM Plex Mono",monospace; margin-top:1px}
-.opt.selected{border-color:var(--primary); background:var(--primary-soft)}
-.opt.correct{border-color:var(--green); background:var(--green-bg)}
-.opt.correct .letter{background:var(--green); color:#fff; border-color:var(--green)}
-.opt.wrong{border-color:var(--red); background:var(--red-bg)}
-.opt.wrong .letter{background:var(--red); color:#fff; border-color:var(--red)}
-.opt:disabled{cursor:default; opacity:1}
-.explain{display:none; margin-top:14px; border-radius:12px; padding:13px 15px; font-size:14.5px; line-height:1.65; background:var(--bg); border:1px solid var(--line)}
-.explain.show{display:block}
-.explain b{color:var(--primary-ink)}
-.quiz-nav{display:flex; gap:10px; margin-top:20px}
-.quiz-nav .btn{flex:1}
-.dots{display:flex; gap:5px; flex-wrap:wrap; margin-top:18px}
-.dot{width:34px; height:34px; min-height:34px; border-radius:9px; border:1.5px solid var(--line); background:var(--surface); font-size:12.5px; font-weight:700; cursor:pointer; font-family:"IBM Plex Mono",monospace; color:var(--muted); padding:0}
-.dot.cur{border-color:var(--primary); color:var(--primary-ink); background:var(--primary-soft)}
-.dot.right{background:var(--green-bg); border-color:var(--green); color:var(--green)}
-.dot.bad{background:var(--red-bg); border-color:var(--red); color:var(--red)}
-.dot.answered{border-color:var(--primary); color:var(--primary-ink)}
-#resultCard{display:none; text-align:center} #resultCard.show{display:block}
-.big-score{font-family:"IBM Plex Mono",monospace; font-size:56px; font-weight:600; line-height:1; margin:8px 0 4px}
-.big-score small{font-size:24px; color:var(--muted)}
-.result-msg{color:var(--muted); font-size:15.5px; line-height:1.65; max-width:480px; margin:6px auto 0}
-#reviewCard{display:none} #reviewCard.show{display:block}
-.rev-item{border:1px solid var(--line); border-radius:13px; padding:15px 16px; margin-top:12px; background:var(--surface)}
-.rev-item .rq{font-weight:700; font-size:15.5px; line-height:1.6; margin:0 0 8px}
-.rev-item p{margin:4px 0; font-size:14.5px; line-height:1.6}
-.rev-item .yours.bad{color:var(--red); font-weight:600}
-.rev-item .yours.good{color:var(--green); font-weight:600}
-.rev-item .right-ans{color:var(--green); font-weight:600}
-.rev-item .src{color:var(--muted); font-size:13.5px}
-footer{color:var(--muted); font-size:13px; text-align:center; margin-top:26px; line-height:1.65}
-.topbar{position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:2px solid var(--line);box-shadow:0 2px 10px rgba(59,47,35,.06)}
-.topbar-inner{max-width:880px;margin:0 auto;padding:11px 16px;display:flex;align-items:center;gap:14px}
-.logo{font-family:"Playfair Display",Georgia,serif;font-weight:800;font-size:20px;letter-spacing:-.02em;text-decoration:none;color:var(--ink)}
-.logo span{color:var(--primary)}
-.topnav{margin-left:auto;display:flex;gap:2px;align-items:center}
-.topnav a{font-size:14px;font-weight:600;color:var(--muted);text-decoration:none;padding:8px 10px;border-radius:8px}
-.topnav a:hover{color:var(--ink);background:var(--surface2)}
-.topnav a.cta{background:var(--primary);color:#fff}
-@media (prefers-color-scheme: dark){.topnav a.cta{color:#221C14}}
-@media (max-width:560px){.topnav a:not(.cta){display:none}}
-.hist-head{display:flex;align-items:flex-start;gap:12px;justify-content:space-between;flex-wrap:wrap}
-.hist-item{border:1px solid var(--line);border-left:4px solid var(--primary-soft);border-radius:13px;padding:14px 15px;margin-top:12px;background:var(--bg)}
-.hist-item h3{margin:0 0 4px;font-size:15.5px;word-break:break-word}
-.hist-meta{color:var(--muted);font-size:13.5px;line-height:1.6}
-.hist-score{font-weight:800;color:var(--primary-ink)}
-.hist-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:11px}
-.hist-actions .btn{padding:9px 14px;min-height:44px;font-size:14px}
-.hist-empty{border:1.5px dashed var(--line);border-radius:13px;padding:18px 15px;margin-top:12px;color:var(--muted);font-size:14.5px;line-height:1.65;text-align:center;background:var(--bg)}
-.hist-player-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px}
-.hist-player-head h2{margin:0;font-size:19px;word-break:break-word;flex:1;min-width:160px}
-.hist-player-head .btn{min-height:48px}
-#historyPlayer #moreBtn,#historyPlayer #newTestBtn{display:none}
-</style>
+<style>:root{--bg:#F7F0DF;--surface:#FFFDF4;--surface2:#F1E7CC;--ink:#3B2F23;--muted:#7A6A55;--line:#E3D5B8;--primary:#5F7027;--primary-ink:#43511B;--primary-soft:#E7EBC8;--amber:#9A5B13;--amber-bg:#FBE8C3;--green:#4C7A2E;--green-bg:#E2EFC9;--red:#B33A2B;--red-bg:#F7DAD2;--radius:18px;--paper-line:rgba(95,112,39,.10);--margin-line:rgba(179,58,43,.22);--bottom-padding:0px}@media (prefers-color-scheme:dark){:root{--bg:#221C14;--surface:#2E261B;--surface2:#3A3021;--ink:#F3EAD3;--muted:#C2B299;--line:#4A3D2A;--primary:#A8BC6A;--primary-ink:#D3E0A3;--primary-soft:#39411F;--amber:#E8B45A;--amber-bg:#453311;--green:#9CCB6B;--green-bg:#2C3E1C;--red:#E88A76;--red-bg:#4A241D;--paper-line:rgba(243,234,211,.06);--margin-line:rgba(232,138,118,.20)}}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;color:var(--ink);background-color:var(--bg);background-image:linear-gradient(var(--margin-line),var(--margin-line)),repeating-linear-gradient(transparent,transparent 31px,var(--paper-line) 32px);background-size:1px 100%,100% 32px;background-position:44px 0,0 0;background-repeat:no-repeat,repeat;font-family:"Plus Jakarta Sans","Noto Sans Devanagari",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));-webkit-tap-highlight-color:transparent}button,select,input,textarea{font-family:inherit}button,select{min-height:44px}a{color:var(--primary-ink);font-weight:700}.wrap{max-width:880px;margin:0 auto;padding:14px 16px 96px}.view[hidden]{display:none!important}.key-head{display:flex;align-items:flex-start;gap:10px;justify-content:space-between}.key-head h2{margin:0}#keySummary{margin:2px 0 0;color:var(--muted);font-size:13.5px;line-height:1.5}.key-toggle{flex:none;padding:9px 15px;min-height:44px}#keyBody{margin-top:14px}#keyBody[hidden]{display:none!important}.key-label{font-size:13px;font-weight:800;letter-spacing:.06em;color:var(--muted);margin:16px 0 8px}.key-label:first-child{margin-top:0}details.mini{margin-top:10px}details.mini summary{font-weight:700;cursor:pointer;font-size:14px;min-height:44px;display:flex;align-items:center;color:var(--primary-ink)}.bottomnav{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--surface);border-top:2px solid var(--line);box-shadow:0 -3px 14px rgba(59,47,35,.10);padding-bottom:env(safe-area-inset-bottom,0px)}.bottomnav-inner{max-width:880px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px 16px}.view-tab{border:1.5px solid transparent;background:none;color:var(--muted);font-size:16px;font-weight:800;border-radius:13px;min-height:54px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}.view-tab[aria-selected="true"]{background:var(--primary);color:#fff}@media (prefers-color-scheme:dark){.view-tab[aria-selected="true"]{color:#221C14}}.hist-count{background:var(--primary-soft);color:var(--primary-ink);border-radius:999px;font-size:12.5px;padding:2px 9px;font-family:"IBM Plex Mono",monospace}.view-tab[aria-selected="true"] .hist-count{background:rgba(255,255,255,.25);color:inherit}.hero{padding:14px 2px 6px}.hero h1{font-family:"Playfair Display",Georgia,"Times New Roman",serif;font-size:clamp(30px,6.5vw,44px);line-height:1.12;margin:0 0 10px;letter-spacing:-.02em;font-weight:800}.hero h1 em{font-style:normal;color:var(--primary)}.hero p{margin:0;color:var(--muted);font-size:16px;line-height:1.65;max-width:640px}.hero p strong{color:var(--ink)}.ai-badge{display:inline-flex;align-items:center;gap:7px;background:var(--primary-soft);color:var(--primary-ink);font-size:13px;font-weight:800;border-radius:999px;padding:7px 13px;margin-bottom:14px}.steps{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 4px}.step{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:7px 13px 7px 8px;font-size:13.5px;font-weight:600}.step b{width:24px;height:24px;border-radius:50%;background:var(--primary-soft);color:var(--primary-ink);display:grid;place-items:center;font-size:12.5px;font-family:"IBM Plex Mono",monospace}.step.done b{background:var(--green-bg);color:var(--green)}.card{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--primary-soft);border-radius:var(--radius);padding:20px;margin-top:16px;box-shadow:0 6px 20px rgba(59,47,35,.08)}.card h2{font-family:"Playfair Display",Georgia,serif;margin:0 0 4px;font-size:21px;letter-spacing:-.01em}.card .sub{margin:0 0 14px;color:var(--muted);font-size:14px;line-height:1.6}.key-row{display:flex;gap:10px;flex-wrap:wrap}.key-row input[type="password"],.key-row input[type="text"]{flex:1 1 240px;min-height:52px;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;font-size:15px;background:var(--bg);color:var(--ink);font-family:"IBM Plex Mono",monospace}.key-row input:focus{outline:none;border-color:var(--primary)}select{width:100%;max-width:100%;min-height:52px;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg);color:var(--ink);font-size:14.5px;font-weight:600}.note{font-size:13.5px;color:var(--muted);line-height:1.65;margin-top:12px}.note b{color:var(--ink)}.dropzone{border:2px dashed var(--line);border-radius:14px;padding:28px 16px;text-align:center;cursor:pointer;transition:border-color .15s,background .15s;background:var(--bg)}.dropzone:hover,.dropzone.drag{border-color:var(--primary);background:var(--primary-soft)}.dropzone .big{font-size:17px;font-weight:700;margin:10px 0 4px}.dropzone .small{color:var(--muted);font-size:13.5px;line-height:1.55}.dz-icon{width:52px;height:52px;margin:0 auto;border-radius:14px;background:var(--primary-soft);display:grid;place-items:center;color:var(--primary)}.file-chip{display:none;align-items:center;gap:10px;background:var(--surface2);border-radius:12px;padding:12px 14px;margin-top:14px;font-size:14px}.file-chip.show{display:flex}.file-chip .fname{font-weight:700;word-break:break-all;flex:1}.file-chip .fmeta{color:var(--muted);font-size:12.5px;font-family:"IBM Plex Mono",monospace;white-space:nowrap}.link-btn{background:none;border:none;color:var(--primary);font-weight:700;cursor:pointer;font-size:14px;padding:10px 6px;min-height:44px}.or-row{display:flex;align-items:center;gap:12px;margin:18px 0 12px;color:var(--muted);font-size:12.5px;font-weight:700;letter-spacing:.08em}.or-row::before,.or-row::after{content:"";flex:1;height:1px;background:var(--line)}textarea{width:100%;min-height:110px;border:1.5px solid var(--line);border-radius:12px;padding:13px 14px;font-size:15px;line-height:1.65;background:var(--bg);color:var(--ink);resize:vertical}textarea:focus{outline:none;border-color:var(--primary)}.row-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.btn{border:none;cursor:pointer;border-radius:12px;font-weight:700;font-size:15px;padding:12px 20px;min-height:48px;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}.btn-primary{background:var(--primary);color:#fff}@media (prefers-color-scheme:dark){.btn-primary{color:#221C14}}.btn-primary:disabled{opacity:.45;cursor:not-allowed}.btn-ghost{background:var(--surface);color:var(--ink);border:1.5px solid var(--line)}.btn-soft{background:var(--primary-soft);color:var(--primary-ink)}.btn-big{width:100%;font-size:16.5px;padding:15px 20px;border-radius:14px}@media (max-width:640px){.stats{grid-template-columns:repeat(3,1fr)}}.stats{display:none;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}.stats.show{display:grid}.stat{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 8px;text-align:center}.stat .num{font-family:"IBM Plex Mono",monospace;font-size:19px;font-weight:600}.stat .lbl{font-size:11.5px;color:var(--muted);font-weight:600;margin-top:2px}.status{font-size:14px;margin-top:12px;line-height:1.6;display:none}.status.show{display:block}.status.err{color:var(--red);font-weight:600}.status.ok{color:var(--green);font-weight:600}.status.info{color:var(--muted)}.progress{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:10px;display:none}.progress.show{display:block}.progress i{display:block;height:100%;width:0%;background:var(--primary);border-radius:99px;transition:width .25s}.progress.indet i{width:38%;animation:slide 1.2s ease-in-out infinite alternate}@keyframes slide{from{margin-left:0}to{margin-left:62%}}@media (prefers-reduced-motion:reduce){.progress.indet i{animation:none}html{scroll-behavior:auto}}.setting{margin-top:18px}.setting:first-of-type{margin-top:6px}.setting .lab{font-size:13px;font-weight:800;letter-spacing:.06em;color:var(--muted);margin-bottom:9px}.pills{display:flex;gap:8px;flex-wrap:wrap}.pill{border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:10px 18px;font-size:15px;font-weight:700;cursor:pointer;min-height:44px}.pill[aria-pressed="true"]{background:var(--primary);border-color:var(--primary);color:#fff}@media (prefers-color-scheme:dark){.pill[aria-pressed="true"]{color:#221C14}}.pill .hint{font-weight:500;opacity:.75;font-size:12.5px}input[type="range"]{width:100%;accent-color:var(--primary);height:44px}.range-row{display:flex;align-items:center;gap:14px}.range-num{font-family:"IBM Plex Mono",monospace;font-size:22px;font-weight:600;min-width:52px;text-align:center;background:var(--surface2);border-radius:10px;padding:6px 0}#quizCard{display:none}#quizCard.show{display:block}.quiz-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.qcount{font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:14px;color:var(--muted)}.score-chip{background:var(--amber-bg);color:var(--amber);font-weight:800;font-size:13.5px;border-radius:999px;padding:7px 13px}.qbar{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin:14px 0 20px}.qbar i{display:block;height:100%;background:var(--primary);border-radius:99px;transition:width .3s}.qtype{font-size:12px;font-weight:800;letter-spacing:.07em;color:var(--primary);margin-bottom:8px}.qtext{font-size:19px;line-height:1.6;font-weight:600;margin:0 0 18px}.opts{display:grid;gap:10px}.opt{text-align:left;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:13px;padding:14px 15px;font-size:15.5px;line-height:1.55;cursor:pointer;display:flex;gap:12px;align-items:flex-start;min-height:52px;width:100%}.opt .letter{flex:none;width:28px;height:28px;border-radius:8px;background:var(--bg);border:1px solid var(--line);display:grid;place-items:center;font-weight:800;font-size:13.5px;font-family:"IBM Plex Mono",monospace;margin-top:1px}.opt.selected{border-color:var(--primary);background:var(--primary-soft)}.opt.correct{border-color:var(--green);background:var(--green-bg)}.opt.correct .letter{background:var(--green);color:#fff;border-color:var(--green)}.opt.wrong{border-color:var(--red);background:var(--red-bg)}.opt.wrong .letter{background:var(--red);color:#fff;border-color:var(--red)}.opt:disabled{cursor:default;opacity:1}.explain{display:none;margin-top:14px;border-radius:12px;padding:13px 15px;font-size:14.5px;line-height:1.65;background:var(--bg);border:1px solid var(--line)}.explain.show{display:block}.explain b{color:var(--primary-ink)}.quiz-nav{display:flex;gap:10px;margin-top:20px}.quiz-nav .btn{flex:1}.dots{display:flex;gap:5px;flex-wrap:wrap;margin-top:18px}.dot{width:34px;height:34px;min-height:34px;border-radius:9px;border:1.5px solid var(--line);background:var(--surface);font-size:12.5px;font-weight:700;cursor:pointer;font-family:"IBM Plex Mono",monospace;color:var(--muted);padding:0}.dot.cur{border-color:var(--primary);color:var(--primary-ink);background:var(--primary-soft)}.dot.right{background:var(--green-bg);border-color:var(--green);color:var(--green)}.dot.bad{background:var(--red-bg);border-color:var(--red);color:var(--red)}.dot.answered{border-color:var(--primary);color:var(--primary-ink)}#resultCard{display:none;text-align:center}#resultCard.show{display:block}.big-score{font-family:"IBM Plex Mono",monospace;font-size:56px;font-weight:600;line-height:1;margin:8px 0 4px}.big-score small{font-size:24px;color:var(--muted)}.result-msg{color:var(--muted);font-size:15.5px;line-height:1.65;max-width:480px;margin:6px auto 0}#reviewCard{display:none}#reviewCard.show{display:block}.rev-item{border:1px solid var(--line);border-radius:13px;padding:15px 16px;margin-top:12px;background:var(--surface)}.rev-item .rq{font-weight:700;font-size:15.5px;line-height:1.6;margin:0 0 8px}.rev-item p{margin:4px 0;font-size:14.5px;line-height:1.6}.rev-item .yours.bad{color:var(--red);font-weight:600}.rev-item .yours.good{color:var(--green);font-weight:600}.rev-item .right-ans{color:var(--green);font-weight:600}.rev-item .src{color:var(--muted);font-size:13.5px}footer{color:var(--muted);font-size:13px;text-align:center;margin-top:26px;line-height:1.65}.topbar{position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:2px solid var(--line);box-shadow:0 2px 10px rgba(59,47,35,.06)}.topbar-inner{max-width:880px;margin:0 auto;padding:11px 16px;display:flex;align-items:center;gap:14px}.logo{font-family:"Playfair Display",Georgia,serif;font-weight:800;font-size:20px;letter-spacing:-.02em;text-decoration:none;color:var(--ink)}.logo span{color:var(--primary)}.topnav{margin-left:auto;display:flex;gap:2px;align-items:center}.topnav a{font-size:14px;font-weight:600;color:var(--muted);text-decoration:none;padding:8px 10px;border-radius:8px}.topnav a:hover{color:var(--ink);background:var(--surface2)}.topnav a.cta{background:var(--primary);color:#fff}@media (prefers-color-scheme:dark){.topnav a.cta{color:#221C14}}@media (max-width:560px){.topnav a:not(.cta){display:none}}.hist-head{display:flex;align-items:flex-start;gap:12px;justify-content:space-between;flex-wrap:wrap}.hist-item{border:1px solid var(--line);border-left:4px solid var(--primary-soft);border-radius:13px;padding:14px 15px;margin-top:12px;background:var(--bg)}.hist-item h3{margin:0 0 4px;font-size:15.5px;word-break:break-word}.hist-meta{color:var(--muted);font-size:13.5px;line-height:1.6}.hist-score{font-weight:800;color:var(--primary-ink)}.hist-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:11px}.hist-actions .btn{padding:9px 14px;min-height:44px;font-size:14px}.hist-empty{border:1.5px dashed var(--line);border-radius:13px;padding:18px 15px;margin-top:12px;color:var(--muted);font-size:14.5px;line-height:1.65;text-align:center;background:var(--bg)}.hist-player-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px}.hist-player-head h2{margin:0;font-size:19px;word-break:break-word;flex:1;min-width:160px}.hist-player-head .btn{min-height:48px}#historyPlayer #moreBtn,#historyPlayer #newTestBtn{display:none}</style>
 </head>
 <body id="top">
 <header class="topbar"><div class="topbar-inner"><button class="logo view-tab-logo" type="button" data-view="home" style="background:none;border:none;cursor:pointer;padding:6px 2px;min-height:44px">PDF<span>2</span>MCQ</button><nav class="topnav" aria-label="Main"><button class="view-tab" type="button" data-view="home" aria-selected="true" style="min-height:44px;font-size:15px;padding:8px 18px">Home</button><button class="view-tab" type="button" data-view="history" aria-selected="false" style="min-height:44px;font-size:15px;padding:8px 18px">History</button></nav></div></header>
@@ -392,7 +208,7 @@ Never share your key — it is the key to your account.
 <div id="historyList"></div>
 </section>
 <div id="historyPlayer" hidden>
-<div class="hist-player-head"><button class="btn btn-soft" id="backToHistoryBtn" type="button">← Back to history list</button><h2 id="historyPlayerTitle">History quiz</h2></div>
+<div class="hist-player-head"><button class="btn btn-soft" id="backToHistoryBtn" type="button">← Back to history list</button><h2 id="historyPlayerTitle">History quiz</h2><button class="btn btn-ghost" id="histReattemptBtn" type="button">Re-attempt</button></div>
 <div id="historyQuizSlot"></div>
 </div>
 </section>
@@ -402,762 +218,763 @@ Never share your key — it is the key to your account.
 <script>
 (function(){
 "use strict";
-if (window.pdfjsLib) {
-pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+if(window.pdfjsLib){
+pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
 }
-var $ = function(id){ return document.getElementById(id); };
-var MAX_INLINE_BYTES = 14 * 1024 * 1024;
-var MAX_FILE_BYTES = 60 * 1024 * 1024;
-var FALLBACK_MODELS = ["gemini-flash-latest", "gemini-3-flash", "gemini-2.5-flash", "gemini-2.5-flash-lite"];
-var GROQ_MODELS = ["openai/gpt-oss-120b", "openai/gpt-oss-20b"];
-var state = {
-sourceKind: "",
-sourceName: "",
-pdfBase64: "",
-pdfBytes: 0,
-pdfBuffer: null,
-pdfPageCount: 0,
-extractedText: "",
-pasteText: "",
-wantCount: 20,
-language: "auto",
-difficulty: "mixed",
-mode: "practice",
-questions: [],
-current: 0,
-answers: [],
-checked: [],
-generating: false,
-usedModel: "",
-provider: "groq",
-scanLang: "hin+eng",
-routeOverride: false,
-ocrText: "",
-ocrLang: "",
-genNote: "",
-historyId: "",
-view: "home",
-quizLocation: "home",
-homeSnapshot: null,
-histSnapshot: null
+var $=function(id){return document.getElementById(id);};
+var MAX_INLINE_BYTES=14*1024*1024;
+var MAX_FILE_BYTES=60*1024*1024;
+var FALLBACK_MODELS=["gemini-flash-latest","gemini-3-flash","gemini-2.5-flash","gemini-2.5-flash-lite"];
+var GROQ_MODELS=["openai/gpt-oss-120b","openai/gpt-oss-20b"];
+var state={
+sourceKind:"",
+sourceName:"",
+pdfBase64:"",
+pdfBytes:0,
+pdfBuffer:null,
+pdfPageCount:0,
+extractedText:"",
+pasteText:"",
+wantCount:20,
+language:"auto",
+difficulty:"mixed",
+mode:"practice",
+questions:[],
+current:0,
+answers:[],
+checked:[],
+generating:false,
+usedModel:"",
+provider:"groq",
+scanLang:"hin+eng",
+routeOverride:false,
+ocrText:"",
+ocrLang:"",
+genNote:"",
+historyId:"",
+view:"home",
+quizLocation:"home",
+homeSnapshot:null,
+histSnapshot:null,
+progressDirty:false
 };
 function shuffle(arr){
-var a = arr.slice();
-for (var i = a.length - 1; i > 0; i--){
-var j = Math.floor(Math.random() * (i + 1));
-var t = a[i]; a[i] = a[j]; a[j] = t;
+var a=arr.slice();
+for(var i=a.length-1;i>0;i--){
+var j=Math.floor(Math.random()*(i+1));
+var t=a[i];a[i]=a[j];a[j]=t;
 }
 return a;
 }
 function esc(s){
-return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 }
-function setStatus(el, msg, kind){
-el.textContent = msg;
-el.className = "status show " + (kind || "info");
+function setStatus(el,msg,kind){
+el.textContent=msg;
+el.className="status show "+(kind||"info");
 }
-function clearStatus(el){ el.className = "status"; el.textContent = ""; }
-function getKey(){ return $("apiKey").value.trim(); }
-function getGroqKey(){ return $("groqApiKey").value.trim(); }
+function clearStatus(el){el.className="status";el.textContent="";}
+function getKey(){return $("apiKey").value.trim();}
+function getGroqKey(){return $("groqApiKey").value.trim();}
 function setGenNote(msg){
-state.genNote = msg;
-setStatus($("genStatus"), msg, "info");
+state.genNote=msg;
+setStatus($("genStatus"),msg,"info");
 }
 function errText(err){
-if (err instanceof TypeError) return "Check your internet connection — the request did not reach the AI";
-return err && err.message ? err.message : "Something went wrong. Please try again.";
+if(err instanceof TypeError)return "Check your internet connection — the request did not reach the AI";
+return err&&err.message?err.message:"Something went wrong. Please try again.";
 }
-var KEY_STORAGE = "pdf-to-mcq-gemini-api-key";
-var GROQ_KEY_STORAGE = "pdf-to-mcq-groq-api-key";
-var PROVIDER_STORAGE = "pdf-to-mcq-provider";
-var storageWorks = true;
-var discoveredModels = [];
-var discoveredForKey = "";
+var KEY_STORAGE="pdf-to-mcq-gemini-api-key";
+var GROQ_KEY_STORAGE="pdf-to-mcq-groq-api-key";
+var PROVIDER_STORAGE="pdf-to-mcq-provider";
+var storageWorks=true;
+var discoveredModels=[];
+var discoveredForKey="";
 function showView(name){
-state.view = name;
-var hist = name === "history";
-$("homeView").hidden = hist;
-$("historyView").hidden = !hist;
+state.view=name;
+var hist=name==="history";
+$("homeView").hidden=hist;
+$("historyView").hidden=!hist;
 document.querySelectorAll("[data-view]").forEach(function(b){
-if (b.classList.contains("view-tab")) b.setAttribute("aria-selected", b.getAttribute("data-view") === name ? "true" : "false");
+if(b.classList.contains("view-tab"))b.setAttribute("aria-selected",b.getAttribute("data-view")===name?"true":"false");
 });
-if (hist) renderHistory();
-window.scrollTo({ top: 0, behavior: "smooth" });
+if(hist)renderHistory();
+window.scrollTo({top:0,behavior:"smooth"});
 }
 document.querySelectorAll("[data-view]").forEach(function(b){
-b.addEventListener("click", function(){ showView(b.getAttribute("data-view")); });
+b.addEventListener("click",function(){showView(b.getAttribute("data-view"));});
 });
 function setKeyCollapsed(collapsed){
-$("keyBody").hidden = collapsed;
-$("keyToggle").textContent = collapsed ? "Show" : "Hide";
-$("keyToggle").setAttribute("aria-expanded", collapsed ? "false" : "true");
+$("keyBody").hidden=collapsed;
+$("keyToggle").textContent=collapsed?"Show":"Hide";
+$("keyToggle").setAttribute("aria-expanded",collapsed?"false":"true");
 }
-$("keyToggle").addEventListener("click", function(){ setKeyCollapsed(!$("keyBody").hidden); });
+$("keyToggle").addEventListener("click",function(){setKeyCollapsed(!$("keyBody").hidden);});
 function refreshKeySummary(){
-var g = getGroqKey().length >= 20, m = getKey().length >= 20;
-$("keySummary").textContent = (g || m)
-? "Saved in this browser" + (g && m ? " — both keys ready ✓" : " — one key ready ✓ Add the other for backup.")
-: "Free keys, no card. Saved in this browser only.";
+var g=getGroqKey().length>=20,m=getKey().length>=20;
+$("keySummary").textContent=(g||m)
+?"Saved in this browser"+(g&&m?" — both keys ready ✓":" — one key ready ✓ Add the other for backup.")
+:"Free keys, no card. Saved in this browser only.";
 }
 function refreshStep1(){
-if (getKey().length >= 20 || getGroqKey().length >= 20)
+if(getKey().length>=20||getGroqKey().length>=20)
 $("step1").classList.add("done");
 else
 $("step1").classList.remove("done");
 refreshKeySummary();
 }
 function saveKey(){
-var key = getKey();
-try {
-if (key.length >= 20) localStorage.setItem(KEY_STORAGE, key);
-else if (!key) localStorage.removeItem(KEY_STORAGE);
-} catch(e){ storageWorks = false; }
-$("forgetKey").style.display = key ? "" : "none";
+var key=getKey();
+try{
+if(key.length>=20)localStorage.setItem(KEY_STORAGE,key);
+else if(!key)localStorage.removeItem(KEY_STORAGE);
+}catch(e){storageWorks=false;}
+$("forgetKey").style.display=key?"":"none";
 refreshStep1();
 }
 function saveGroqKey(){
-var key = getGroqKey();
-try {
-if (key.length >= 20) localStorage.setItem(GROQ_KEY_STORAGE, key);
-else if (!key) localStorage.removeItem(GROQ_KEY_STORAGE);
-} catch(e){ storageWorks = false; }
-$("forgetGroqKey").style.display = key ? "" : "none";
+var key=getGroqKey();
+try{
+if(key.length>=20)localStorage.setItem(GROQ_KEY_STORAGE,key);
+else if(!key)localStorage.removeItem(GROQ_KEY_STORAGE);
+}catch(e){storageWorks=false;}
+$("forgetGroqKey").style.display=key?"":"none";
 refreshStep1();
 }
-function setProvider(provider, save){
-state.provider = provider === "groq" ? "groq" : "gemini";
+function setProvider(provider,save){
+state.provider=provider==="groq"?"groq":"gemini";
 $("providerPills").querySelectorAll(".pill").forEach(function(p){
-p.setAttribute("aria-pressed", p.getAttribute("data-provider") === state.provider ? "true" : "false");
+p.setAttribute("aria-pressed",p.getAttribute("data-provider")===state.provider?"true":"false");
 });
-if (save){
-try { localStorage.setItem(PROVIDER_STORAGE, state.provider); } catch(e){}
+if(save){
+try{localStorage.setItem(PROVIDER_STORAGE,state.provider);}catch(e){}
 }
 }
-$("providerPills").addEventListener("click", function(e){
-var btn = e.target.closest(".pill");
-if (!btn) return;
-state.routeOverride = true;
-setProvider(btn.getAttribute("data-provider"), true);
+$("providerPills").addEventListener("click",function(e){
+var btn=e.target.closest(".pill");
+if(!btn)return;
+state.routeOverride=true;
+setProvider(btn.getAttribute("data-provider"),true);
 });
 function loadSavedKeys(){
-var saved = "", savedGroq = "", savedProvider = "";
-try {
-saved = localStorage.getItem(KEY_STORAGE) || "";
-savedGroq = localStorage.getItem(GROQ_KEY_STORAGE) || "";
-savedProvider = localStorage.getItem(PROVIDER_STORAGE) || "";
-} catch(e){ storageWorks = false; }
-if (saved){
-$("apiKey").value = saved;
-$("forgetKey").style.display = "";
-setStatus($("keyStatus"), "Saved Gemini key found — no need to enter it again. Upload a PDF and create MCQs.", "ok");
+var saved="",savedGroq="",savedProvider="";
+try{
+saved=localStorage.getItem(KEY_STORAGE)||"";
+savedGroq=localStorage.getItem(GROQ_KEY_STORAGE)||"";
+savedProvider=localStorage.getItem(PROVIDER_STORAGE)||"";
+}catch(e){storageWorks=false;}
+if(saved){
+$("apiKey").value=saved;
+$("forgetKey").style.display="";
+setStatus($("keyStatus"),"Saved Gemini key found — no need to enter it again. Upload a PDF and create MCQs.","ok");
 }
-if (savedGroq){
-$("groqApiKey").value = savedGroq;
-$("forgetGroqKey").style.display = "";
-setStatus($("groqKeyStatus"), "Saved Groq key found — if Gemini fails, Groq will act as the backup automatically.", "ok");
+if(savedGroq){
+$("groqApiKey").value=savedGroq;
+$("forgetGroqKey").style.display="";
+setStatus($("groqKeyStatus"),"Saved Groq key found — if Gemini fails, Groq will act as the backup automatically.","ok");
 }
-if (savedProvider === "groq" || savedProvider === "gemini")
-setProvider(savedProvider, false);
+if(savedProvider==="groq"||savedProvider==="gemini")
+setProvider(savedProvider,false);
 else
-setProvider("groq", false);
+setProvider("groq",false);
 refreshStep1();
-if (saved || savedGroq) setKeyCollapsed(true);
+if(saved||savedGroq)setKeyCollapsed(true);
 }
-function wireKeyField(inputId, toggleId, forgetId, statusId, saveFn, storageName, label){
-$(toggleId).addEventListener("click", function(){
-var inp = $(inputId);
-var show = inp.type === "password";
-inp.type = show ? "text" : "password";
-this.textContent = show ? "Hide" : "Show";
+function wireKeyField(inputId,toggleId,forgetId,statusId,saveFn,storageName,label){
+$(toggleId).addEventListener("click",function(){
+var inp=$(inputId);
+var show=inp.type==="password";
+inp.type=show?"text":"password";
+this.textContent=show?"Hide":"Show";
 });
-$(inputId).addEventListener("input", function(){
-var v = $(inputId).value.trim();
-if (v.length >= 20){
+$(inputId).addEventListener("input",function(){
+var v=$(inputId).value.trim();
+if(v.length>=20){
 saveFn();
-if (storageWorks)
-setStatus($(statusId), label + " key is saved in this browser — it will load automatically next time.", "ok");
-} else {
-if (!v) saveFn();
+if(storageWorks)
+setStatus($(statusId),label+" key is saved in this browser — it will load automatically next time.","ok");
+}else{
+if(!v)saveFn();
 refreshStep1();
 }
 });
-$(forgetId).addEventListener("click", function(){
-$(inputId).value = "";
-try { localStorage.removeItem(storageName); } catch(e){}
-this.style.display = "none";
+$(forgetId).addEventListener("click",function(){
+$(inputId).value="";
+try{localStorage.removeItem(storageName);}catch(e){}
+this.style.display="none";
 refreshStep1();
-setStatus($(statusId), "Saved " + label + " key removed. Enter a new key and it will be saved.", "info");
+setStatus($(statusId),"Saved "+label+" key removed. Enter a new key and it will be saved.","info");
 $(inputId).focus();
 });
 }
-wireKeyField("apiKey", "toggleKey", "forgetKey", "keyStatus", saveKey, KEY_STORAGE, "Gemini");
-wireKeyField("groqApiKey", "toggleGroqKey", "forgetGroqKey", "groqKeyStatus", saveGroqKey, GROQ_KEY_STORAGE, "Groq");
+wireKeyField("apiKey","toggleKey","forgetKey","keyStatus",saveKey,KEY_STORAGE,"Gemini");
+wireKeyField("groqApiKey","toggleGroqKey","forgetGroqKey","groqKeyStatus",saveGroqKey,GROQ_KEY_STORAGE,"Groq");
 loadSavedKeys();
 function isUsableGeminiModel(id){
-if (id.indexOf("gemini-") !== 0) return false;
-return !/(embedding|image|imagen|veo|tts|audio|live|transcribe|banana|lyria|omni|decision|computer|robotics|deep-research|aqa)/.test(id);
+if(id.indexOf("gemini-")!==0)return false;
+return!/(embedding|image|imagen|veo|tts|audio|live|transcribe|banana|lyria|omni|decision|computer|robotics|deep-research|aqa)/.test(id);
 }
 function modelScore(id){
-var s = 0;
-var m = id.match(/gemini-(\d+(?:\.\d+)?)/);
-if (m) s += parseFloat(m[1]) * 10;
-if (id.indexOf("flash") !== -1) s += 40;
-if (id.indexOf("lite") !== -1) s -= 7;
-if (id.indexOf("pro") !== -1) s -= 18;
-if (/preview|exp/.test(id)) s -= 9;
-if (id.indexOf("latest") !== -1) s += 55;
-if (/-\d{3}$/.test(id)) s -= 4;
+var s=0;
+var m=id.match(/gemini-(\d+(?:\.\d+)?)/);
+if(m)s+=parseFloat(m[1])*10;
+if(id.indexOf("flash")!==-1)s+=40;
+if(id.indexOf("lite")!==-1)s-=7;
+if(id.indexOf("pro")!==-1)s-=18;
+if(/preview|exp/.test(id))s-=9;
+if(id.indexOf("latest")!==-1)s+=55;
+if(/-\d{3}$/.test(id))s-=4;
 return s;
 }
 function populateModelSelect(models){
-var sel = $("modelSelect");
-var prev = sel.value;
-sel.innerHTML = "";
-var auto = document.createElement("option");
-auto.value = "auto";
-auto.textContent = models.length
-? "Auto — best model available on your key (" + models[0] + ")"
-: "Auto — best model available on your key (recommended)";
+var sel=$("modelSelect");
+var prev=sel.value;
+sel.innerHTML="";
+var auto=document.createElement("option");
+auto.value="auto";
+auto.textContent=models.length
+?"Auto — best model available on your key ("+models[0]+")"
+:"Auto — best model available on your key (recommended)";
 sel.appendChild(auto);
 models.forEach(function(id){
-var o = document.createElement("option");
-o.value = id;
-o.textContent = id;
+var o=document.createElement("option");
+o.value=id;
+o.textContent=id;
 sel.appendChild(o);
 });
-sel.value = (prev && prev !== "auto" && models.indexOf(prev) !== -1) ? prev : "auto";
-if (models.length)
-$("modelNote").innerHTML = "Found <b>" + models.length + " Gemini models</b> on your key. In Auto, <b>" + models[0] + "</b> runs first; if it fails, the next available model is tried automatically.";
+sel.value=(prev&&prev!=="auto"&&models.indexOf(prev)!==-1)?prev:"auto";
+if(models.length)
+$("modelNote").innerHTML="Found <b>"+models.length+" Gemini models</b> on your key. In Auto, <b>"+models[0]+"</b> runs first; if it fails, the next available model is tried automatically.";
 }
 function fetchGeminiModels(key){
-if (discoveredForKey === key && discoveredModels.length)
+if(discoveredForKey===key&&discoveredModels.length)
 return Promise.resolve(discoveredModels);
-return fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000", {
-method: "GET",
-headers: { "x-goog-api-key": key }
+return fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000",{
+method:"GET",
+headers:{"x-goog-api-key":key}
 }).then(function(res){
 return res.text().then(function(txt){
-if (!res.ok){
-var err = new Error(friendlyError(res.status, txt));
-err.status = res.status;
-err.body = txt;
+if(!res.ok){
+var err=new Error(friendlyError(res.status,txt));
+err.status=res.status;
+err.body=txt;
 throw err;
 }
-var data = {};
-try { data = JSON.parse(txt); } catch(e){}
-var ids = [];
-(data.models || []).forEach(function(m){
-var methods = m.supportedGenerationMethods || m.supportedActions || [];
-if (methods.indexOf("generateContent") === -1) return;
-var id = String(m.name || "").replace(/^models\//, "");
-if (isUsableGeminiModel(id) && ids.indexOf(id) === -1) ids.push(id);
+var data={};
+try{data=JSON.parse(txt);}catch(e){}
+var ids=[];
+(data.models||[]).forEach(function(m){
+var methods=m.supportedGenerationMethods||m.supportedActions||[];
+if(methods.indexOf("generateContent")===-1)return;
+var id=String(m.name||"").replace(/^models\//,"");
+if(isUsableGeminiModel(id)&&ids.indexOf(id)===-1)ids.push(id);
 });
-ids.sort(function(a, b){ return modelScore(b) - modelScore(a); });
-discoveredModels = ids;
-discoveredForKey = key;
+ids.sort(function(a,b){return modelScore(b)-modelScore(a);});
+discoveredModels=ids;
+discoveredForKey=key;
 populateModelSelect(ids);
 return ids;
 });
 });
 }
 function isModelError(err){
-if (!err) return false;
-if (err.status === 404) return true;
-var b = String(err.body || err.message || "").toLowerCase();
-return err.status === 400 && b.indexOf("model") !== -1 &&
-(b.indexOf("not found") !== -1 || b.indexOf("not supported") !== -1 || b.indexOf("does not exist") !== -1);
+if(!err)return false;
+if(err.status===404)return true;
+var b=String(err.body||err.message||"").toLowerCase();
+return err.status===400&&b.indexOf("model")!==-1&&
+(b.indexOf("not found")!==-1||b.indexOf("not supported")!==-1||b.indexOf("does not exist")!==-1);
 }
-function friendlyError(status, bodyText){
-var msg = "";
-try {
-var j = JSON.parse(bodyText);
-if (j && j.error && j.error.message) msg = j.error.message;
-} catch(e){}
-var low = (msg + " " + bodyText).toLowerCase();
-if (status === 400 && (low.indexOf("api key") !== -1 || low.indexOf("api_key") !== -1))
+function friendlyError(status,bodyText){
+var msg="";
+try{
+var j=JSON.parse(bodyText);
+if(j&&j.error&&j.error.message)msg=j.error.message;
+}catch(e){}
+var low=(msg+" "+bodyText).toLowerCase();
+if(status===400&&(low.indexOf("api key")!==-1||low.indexOf("api_key")!==-1))
 return "The API key looks incorrect. Copy the key again from AI Studio and paste it — without extra spaces.";
-if (status === 400 && low.indexOf("unrestricted") !== -1)
+if(status===400&&low.indexOf("unrestricted")!==-1)
 return "This is an old unrestricted key and Gemini is rejecting it. Create a new key in AI Studio, or add a restriction to this key.";
-if (status === 401 || status === 403)
+if(status===401||status===403)
 return "Key not accepted (403). Check that the key is correct and was created for the Gemini API. Try creating a new key in AI Studio.";
-if (status === 404)
+if(status===404)
 return "No working Gemini model was found on this key (model not found). This is not caused by the PDF size or page count — create a new key in AI Studio, or use the Groq option.";
-if (status === 429)
+if(status===429)
 return "The free quota / rate limit has been reached. Wait a few minutes and try again, or choose the Flash Lite model.";
-if (status >= 500)
-return "There is a problem on Google's servers (" + status + "). Please try again shortly.";
-return "Gemini returned an error (" + status + ")" + (msg ? ": " + msg.slice(0, 220) : "") + " — please try again.";
+if(status>=500)
+return "There is a problem on Google's servers ("+status+"). Please try again shortly.";
+return "Gemini returned an error ("+status+")"+(msg?": "+msg.slice(0,220):"")+" — please try again.";
 }
-function groqFriendlyError(status, bodyText){
-var msg = "";
-try {
-var j = JSON.parse(bodyText);
-if (j && j.error && j.error.message) msg = j.error.message;
-} catch(e){}
-if (status === 401 || status === 403)
+function groqFriendlyError(status,bodyText){
+var msg="";
+try{
+var j=JSON.parse(bodyText);
+if(j&&j.error&&j.error.message)msg=j.error.message;
+}catch(e){}
+if(status===401||status===403)
 return "Groq key not accepted. Copy the key again and paste it (it starts with gsk_), or create a new key in the Groq Console.";
-if (status === 404)
+if(status===404)
 return "This model was not found on Groq for this key. Another Groq model will be tried automatically; if it still fails, try again later.";
-if (status === 413)
+if(status===413)
 return "The PDF text is larger than Groq's free limit. Try a PDF with fewer pages, paste text instead, or use Gemini.";
-if (status === 429)
+if(status===429)
 return "Groq's free limit (per minute / per day) has been reached. Wait a few minutes, or use the Gemini option.";
-if (status >= 500)
-return "There is a problem on Groq's servers (" + status + "). Please try again shortly.";
-return "Groq returned an error (" + status + ")" + (msg ? ": " + msg.slice(0, 220) : "") + " — please try again.";
+if(status>=500)
+return "There is a problem on Groq's servers ("+status+"). Please try again shortly.";
+return "Groq returned an error ("+status+")"+(msg?": "+msg.slice(0,220):"")+" — please try again.";
 }
-$("testKey").addEventListener("click", function(){
-var key = getKey();
-if (!key){
-setStatus($("keyStatus"), "Enter your Gemini API key above first.", "err");
+$("testKey").addEventListener("click",function(){
+var key=getKey();
+if(!key){
+setStatus($("keyStatus"),"Enter your Gemini API key above first.","err");
 $("apiKey").focus();
 return;
 }
-var btn = this;
-btn.disabled = true;
-setStatus($("keyStatus"), "Checking your key and finding available models…", "info");
+var btn=this;
+btn.disabled=true;
+setStatus($("keyStatus"),"Checking your key and finding available models…","info");
 fetchGeminiModels(key).then(function(models){
-btn.disabled = false;
+btn.disabled=false;
 saveKey();
-if (models.length){
+if(models.length){
 setStatus($("keyStatus"),
-"Key is valid and saved. Found " + models.length + " Gemini models on this key — the best model (" + models[0] + ") will be used automatically on Generate. Now upload a PDF.",
+"Key is valid and saved. Found "+models.length+" Gemini models on this key — the best model ("+models[0]+") will be used automatically on Generate. Now upload a PDF.",
 "ok");
-$("sourceCard").scrollIntoView({ behavior: "smooth", block: "start" });
-} else {
+$("sourceCard").scrollIntoView({behavior:"smooth",block:"start"});
+}else{
 setStatus($("keyStatus"),
 "Key was accepted, but no Gemini text model was found on this key. Create a new key in AI Studio, or choose Groq above and enter a Groq key.",
 "err");
 }
 }).catch(function(err){
-btn.disabled = false;
-setStatus($("keyStatus"), errText(err), "err");
+btn.disabled=false;
+setStatus($("keyStatus"),errText(err),"err");
 });
 });
-$("testGroqKey").addEventListener("click", function(){
-var key = getGroqKey();
-if (!key){
-setStatus($("groqKeyStatus"), "Enter your Groq API key above first.", "err");
+$("testGroqKey").addEventListener("click",function(){
+var key=getGroqKey();
+if(!key){
+setStatus($("groqKeyStatus"),"Enter your Groq API key above first.","err");
 $("groqApiKey").focus();
 return;
 }
-var btn = this;
-btn.disabled = true;
-setStatus($("groqKeyStatus"), "Checking your Groq key…", "info");
-fetch("https://api.groq.com/openai/v1/models", {
-method: "GET",
-headers: { "Authorization": "Bearer " + key }
+var btn=this;
+btn.disabled=true;
+setStatus($("groqKeyStatus"),"Checking your Groq key…","info");
+fetch("https://api.groq.com/openai/v1/models",{
+method:"GET",
+headers:{"Authorization":"Bearer "+key}
 }).then(function(res){
 return res.text().then(function(txt){
-btn.disabled = false;
-if (!res.ok){
-setStatus($("groqKeyStatus"), groqFriendlyError(res.status, txt), "err");
+btn.disabled=false;
+if(!res.ok){
+setStatus($("groqKeyStatus"),groqFriendlyError(res.status,txt),"err");
 return;
 }
-var ids = [];
-try {
-var data = JSON.parse(txt);
-(data.data || []).forEach(function(m){ if (m && m.id) ids.push(m.id); });
-} catch(e){}
+var ids=[];
+try{
+var data=JSON.parse(txt);
+(data.data||[]).forEach(function(m){if(m&&m.id)ids.push(m.id);});
+}catch(e){}
 saveGroqKey();
-if (ids.indexOf(GROQ_MODELS[0]) !== -1 || ids.indexOf(GROQ_MODELS[1]) !== -1){
+if(ids.indexOf(GROQ_MODELS[0])!==-1||ids.indexOf(GROQ_MODELS[1])!==-1){
 setStatus($("groqKeyStatus"),
 "Groq key is valid and saved — the GPT-OSS model is available. Text PDFs will be fast with Groq; scanned / OCR-needed PDFs will go straight to Gemini.",
 "ok");
-$("sourceCard").scrollIntoView({ behavior: "smooth", block: "start" });
-} else {
+$("sourceCard").scrollIntoView({behavior:"smooth",block:"start"});
+}else{
 setStatus($("groqKeyStatus"),
 "Groq key was accepted, but the GPT-OSS model did not appear in this key's model list. Try Generate, or use Gemini.",
 "err");
 }
 });
 }).catch(function(){
-btn.disabled = false;
-setStatus($("groqKeyStatus"), "Check your internet connection — the request did not reach Groq.", "err");
+btn.disabled=false;
+setStatus($("groqKeyStatus"),"Check your internet connection — the request did not reach Groq.","err");
 });
 });
-function markSourceReady(kind, name, pages, sizeLabel, modeLabel, note){
-state.sourceKind = kind;
-state.sourceName = name;
-$("stPages").textContent = pages || "—";
-$("stSize").textContent = sizeLabel || "—";
-$("stMode").textContent = modeLabel;
+function markSourceReady(kind,name,pages,sizeLabel,modeLabel,note){
+state.sourceKind=kind;
+state.sourceName=name;
+$("stPages").textContent=pages||"—";
+$("stSize").textContent=sizeLabel||"—";
+$("stMode").textContent=modeLabel;
 $("docStats").classList.add("show");
 $("step2").classList.add("done");
-setStatus($("extractStatus"), note, "ok");
-state.routeOverride = false;
+setStatus($("extractStatus"),note,"ok");
+state.routeOverride=false;
 autoRouteProvider();
 }
-var dropzone = $("dropzone"), fileInput = $("fileInput");
-dropzone.addEventListener("click", function(){ fileInput.click(); });
-dropzone.addEventListener("keydown", function(e){
-if (e.key === "Enter" || e.key === " "){ e.preventDefault(); fileInput.click(); }
+var dropzone=$("dropzone"),fileInput=$("fileInput");
+dropzone.addEventListener("click",function(){fileInput.click();});
+dropzone.addEventListener("keydown",function(e){
+if(e.key==="Enter"||e.key===" "){e.preventDefault();fileInput.click();}
 });
 ["dragenter","dragover"].forEach(function(ev){
-dropzone.addEventListener(ev, function(e){ e.preventDefault(); dropzone.classList.add("drag"); });
+dropzone.addEventListener(ev,function(e){e.preventDefault();dropzone.classList.add("drag");});
 });
 ["dragleave","drop"].forEach(function(ev){
-dropzone.addEventListener(ev, function(e){ e.preventDefault(); dropzone.classList.remove("drag"); });
+dropzone.addEventListener(ev,function(e){e.preventDefault();dropzone.classList.remove("drag");});
 });
-dropzone.addEventListener("drop", function(e){
-var f = e.dataTransfer.files && e.dataTransfer.files[0];
-if (f) handleFile(f);
+dropzone.addEventListener("drop",function(e){
+var f=e.dataTransfer.files&&e.dataTransfer.files[0];
+if(f)handleFile(f);
 });
-fileInput.addEventListener("change", function(){
-if (fileInput.files && fileInput.files[0]) handleFile(fileInput.files[0]);
+fileInput.addEventListener("change",function(){
+if(fileInput.files&&fileInput.files[0])handleFile(fileInput.files[0]);
 });
-$("removeFile").addEventListener("click", function(){
-fileInput.value = "";
+$("removeFile").addEventListener("click",function(){
+fileInput.value="";
 $("fileChip").classList.remove("show");
 $("docStats").classList.remove("show");
 clearStatus($("extractStatus"));
-state.sourceKind = ""; state.pdfBase64 = ""; state.pdfBuffer = null; state.pdfPageCount = 0; state.ocrText = ""; state.ocrLang = ""; state.extractedText = ""; state.pasteText = "";
+state.sourceKind="";state.pdfBase64="";state.pdfBuffer=null;state.pdfPageCount=0;state.ocrText="";state.ocrLang="";state.extractedText="";state.pasteText="";
 $("step2").classList.remove("done");
 });
 function arrayBufferToBase64(buf){
-var bytes = new Uint8Array(buf);
-var binary = "";
-var chunk = 0x8000;
-for (var i = 0; i < bytes.length; i += chunk){
-binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+var bytes=new Uint8Array(buf);
+var binary="";
+var chunk=0x8000;
+for(var i=0;i<bytes.length;i+=chunk){
+binary+=String.fromCharCode.apply(null,bytes.subarray(i,i+chunk));
 }
 return btoa(binary);
 }
 function handleFile(file){
-if (!/pdf$/i.test(file.type) && !/\.pdf$/i.test(file.name)){
-setStatus($("extractStatus"), "This does not look like a PDF file. Please select a valid PDF.", "err");
+if(!/pdf$/i.test(file.type)&&!/\.pdf$/i.test(file.name)){
+setStatus($("extractStatus"),"This does not look like a PDF file. Please select a valid PDF.","err");
 return;
 }
-$("fileName").textContent = file.name;
-var sizeMB = file.size / (1024 * 1024);
-$("fileMeta").textContent = sizeMB >= 1 ? sizeMB.toFixed(1) + " MB" : Math.round(file.size / 1024) + " KB";
+$("fileName").textContent=file.name;
+var sizeMB=file.size/(1024*1024);
+$("fileMeta").textContent=sizeMB>=1?sizeMB.toFixed(1)+" MB":Math.round(file.size/1024)+" KB";
 $("fileChip").classList.add("show");
-state.pdfBytes = file.size;
-state.pasteText = "";
-state.sourceKind = ""; state.pdfBase64 = ""; state.pdfBuffer = null; state.pdfPageCount = 0; state.ocrText = ""; state.ocrLang = ""; state.extractedText = "";
+state.pdfBytes=file.size;
+state.pasteText="";
+state.sourceKind="";state.pdfBase64="";state.pdfBuffer=null;state.pdfPageCount=0;state.ocrText="";state.ocrLang="";state.extractedText="";
 $("docStats").classList.remove("show");
 $("step2").classList.remove("done");
-if (file.size > MAX_FILE_BYTES){
+if(file.size>MAX_FILE_BYTES){
 setStatus($("extractStatus"),
-"This PDF is too large (" + sizeMB.toFixed(1) + " MB) and may stall on a phone — split or compress it by chapter to under 60 MB and upload again. Page count is not the problem; file size is.",
+"This PDF is too large ("+sizeMB.toFixed(1)+" MB) and may stall on a phone — split or compress it by chapter to under 60 MB and upload again. Page count is not the problem; file size is.",
 "err");
 return;
 }
-var bar = $("extractProgress"), fill = bar.querySelector("i");
+var bar=$("extractProgress"),fill=bar.querySelector("i");
 bar.classList.remove("indet");
-bar.classList.add("show"); fill.style.width = "15%";
-setStatus($("extractStatus"), "Preparing your PDF…", "info");
-var reader = new FileReader();
-reader.onerror = function(){
+bar.classList.add("show");fill.style.width="15%";
+setStatus($("extractStatus"),"Preparing your PDF…","info");
+var reader=new FileReader();
+reader.onerror=function(){
 bar.classList.remove("show");
-setStatus($("extractStatus"), "The file could not be read. Please try again.", "err");
+setStatus($("extractStatus"),"The file could not be read. Please try again.","err");
 };
-reader.onload = function(){
-var buf = reader.result;
-var inline = file.size <= MAX_INLINE_BYTES;
-state.pdfBuffer = buf;
-if (inline) state.pdfBase64 = arrayBufferToBase64(buf);
-else state.pdfBase64 = "";
-if (!window.pdfjsLib){
+reader.onload=function(){
+var buf=reader.result;
+var inline=file.size<=MAX_INLINE_BYTES;
+state.pdfBuffer=buf;
+if(inline)state.pdfBase64=arrayBufferToBase64(buf);
+else state.pdfBase64="";
+if(!window.pdfjsLib){
 bar.classList.remove("show");
-if (inline){
-markSourceReady("pdf", file.name, null, $("fileMeta").textContent, "→ GEMINI",
-"PDF is ready." + routeNote(true) + " (The page-reading library did not load, so the text could not be checked.) Now press Generate.");
-$("settingsCard").scrollIntoView({ behavior: "smooth", block: "start" });
-} else {
-setStatus($("extractStatus"), "The PDF is over 14 MB and the text-extraction library did not load. Refresh the page and upload again, or split the PDF to under 14 MB.", "err");
+if(inline){
+markSourceReady("pdf",file.name,null,$("fileMeta").textContent,"→ GEMINI",
+"PDF is ready."+routeNote(true)+" (The page-reading library did not load, so the text could not be checked.) Now press Generate.");
+$("settingsCard").scrollIntoView({behavior:"smooth",block:"start"});
+}else{
+setStatus($("extractStatus"),"The PDF is over 14 MB and the text-extraction library did not load. Refresh the page and upload again, or split the PDF to under 14 MB.","err");
 }
 return;
 }
-pdfjsLib.getDocument({ data: new Uint8Array(buf.slice(0)) }).promise.then(function(pdf){
-var total = pdf.numPages;
-state.pdfPageCount = total;
-var pageTexts = [];
-var chain = Promise.resolve();
-for (var p = 1; p <= total; p++){
+pdfjsLib.getDocument({data:new Uint8Array(buf.slice(0))}).promise.then(function(pdf){
+var total=pdf.numPages;
+state.pdfPageCount=total;
+var pageTexts=[];
+var chain=Promise.resolve();
+for(var p=1;p<=total;p++){
 (function(pageNum){
-chain = chain.then(function(){
+chain=chain.then(function(){
 return pdf.getPage(pageNum).then(function(page){
 return page.getTextContent().then(function(tc){
-pageTexts.push("[Page " + pageNum + "] " + tc.items.map(function(it){ return it.str; }).join(" "));
-fill.style.width = Math.round(15 + (pageNum / total) * 85) + "%";
+pageTexts.push("[Page "+pageNum+"] "+tc.items.map(function(it){return it.str;}).join(" "));
+fill.style.width=Math.round(15+(pageNum/total)*85)+"%";
 });
 });
 });
 })(p);
 }
 return chain.then(function(){
-state.extractedText = pageTexts.join("\n\n").replace(/[ \t]+/g, " ").trim();
+state.extractedText=pageTexts.join("\n\n").replace(/[ \t]+/g," ").trim();
 bar.classList.remove("show");
-var hasText = textIsUsable(state.extractedText, total);
-var ocrNeeded = !hasText || textLooksBroken(state.extractedText);
-if (inline){
-markSourceReady("pdf", file.name, total, $("fileMeta").textContent, ocrNeeded ? "→ GEMINI" : "→ GROQ",
-"PDF is ready (" + total + " pages, " + $("fileMeta").textContent + ")." +
+var hasText=textIsUsable(state.extractedText,total);
+var ocrNeeded=!hasText||textLooksBroken(state.extractedText);
+if(inline){
+markSourceReady("pdf",file.name,total,$("fileMeta").textContent,ocrNeeded?"→ GEMINI":"→ GROQ",
+"PDF is ready ("+total+" pages, "+$("fileMeta").textContent+")."+
 (ocrNeeded
-? (hasText ? " The Hindi text in this PDF came out broken." : " No text could be extracted from this PDF — it looks scanned or photo-based.")
-: " The text in this PDF is clean.") +
-routeNote(ocrNeeded) + " Now press Generate.");
-} else if (!ocrNeeded){
-markSourceReady("pdf", file.name, total, $("fileMeta").textContent, "→ GROQ",
-"PDF is ready (" + total + " pages, " + $("fileMeta").textContent + "). It is over 14 MB, so its text will be sent instead of the whole file — questions will come from the beginning, middle and end." + routeNote(false) + " Now press Generate.");
-} else {
-markSourceReady("pdf", file.name, total, $("fileMeta").textContent, "→ GEMINI",
-"PDF is ready (" + total + " pages, " + $("fileMeta").textContent + "). It is over 14 MB, so photos of the first, middle and last pages will be sent." + routeNote(true) + " Now press Generate.");
+?(hasText?" The Hindi text in this PDF came out broken.":" No text could be extracted from this PDF — it looks scanned or photo-based.")
+:" The text in this PDF is clean.")+
+routeNote(ocrNeeded)+" Now press Generate.");
+}else if(!ocrNeeded){
+markSourceReady("pdf",file.name,total,$("fileMeta").textContent,"→ GROQ",
+"PDF is ready ("+total+" pages, "+$("fileMeta").textContent+"). It is over 14 MB, so its text will be sent instead of the whole file — questions will come from the beginning, middle and end."+routeNote(false)+" Now press Generate.");
+}else{
+markSourceReady("pdf",file.name,total,$("fileMeta").textContent,"→ GEMINI",
+"PDF is ready ("+total+" pages, "+$("fileMeta").textContent+"). It is over 14 MB, so photos of the first, middle and last pages will be sent."+routeNote(true)+" Now press Generate.");
 }
-$("settingsCard").scrollIntoView({ behavior: "smooth", block: "start" });
+$("settingsCard").scrollIntoView({behavior:"smooth",block:"start"});
 });
 }).catch(function(){
 bar.classList.remove("show");
-if (inline){
-state.extractedText = "";
-markSourceReady("pdf", file.name, null, $("fileMeta").textContent, "→ GEMINI",
-"PDF is ready. Page count / text could not be read." + routeNote(true) + " Now press Generate.");
-$("settingsCard").scrollIntoView({ behavior: "smooth", block: "start" });
-} else {
-setStatus($("extractStatus"), "The PDF could not be opened — it may be corrupt or too large. Try another, smaller PDF.", "err");
+if(inline){
+state.extractedText="";
+markSourceReady("pdf",file.name,null,$("fileMeta").textContent,"→ GEMINI",
+"PDF is ready. Page count / text could not be read."+routeNote(true)+" Now press Generate.");
+$("settingsCard").scrollIntoView({behavior:"smooth",block:"start"});
+}else{
+setStatus($("extractStatus"),"The PDF could not be opened — it may be corrupt or too large. Try another, smaller PDF.","err");
 }
 });
 };
 reader.readAsArrayBuffer(file);
 }
-$("usePaste").addEventListener("click", function(){
-var t = $("pasteBox").value.trim();
-if (t.length < 200){
-setStatus($("extractStatus"), "The text is too short — paste at least 6–8 lines for good MCQs.", "err");
+$("usePaste").addEventListener("click",function(){
+var t=$("pasteBox").value.trim();
+if(t.length<200){
+setStatus($("extractStatus"),"The text is too short — paste at least 6–8 lines for good MCQs.","err");
 return;
 }
-state.pasteText = t;
-state.pdfBase64 = ""; state.pdfBuffer = null; state.pdfPageCount = 0; state.ocrText = ""; state.ocrLang = ""; state.extractedText = "";
+state.pasteText=t;
+state.pdfBase64="";state.pdfBuffer=null;state.pdfPageCount=0;state.ocrText="";state.ocrLang="";state.extractedText="";
 $("fileChip").classList.remove("show");
-markSourceReady("text", "Pasted text", null, Math.round(t.length / 100) / 10 + "k chars", "→ GROQ",
-"Text is ready." + routeNote(false) + " Now choose the settings below and press Generate.");
-$("settingsCard").scrollIntoView({ behavior: "smooth", block: "start" });
+markSourceReady("text","Pasted text",null,Math.round(t.length/100)/10+"k chars","→ GROQ",
+"Text is ready."+routeNote(false)+" Now choose the settings below and press Generate.");
+$("settingsCard").scrollIntoView({behavior:"smooth",block:"start"});
 });
-var SAMPLE = "उसने कहा था चंद्रधर शर्मा 'गुलेरी' की प्रसिद्ध कहानी है। कहानी का नायक लहना सिंह है, जो सिख रेजिमेंट का सिपाही है। बचपन में अमृतसर की गलियों में लहना की मुलाकात एक लड़की से होती है, जिससे वह पूछता है — 'तेरी कुड़माई हो गई?' लड़की 'धत्' कहकर भाग जाती है। कुछ समय बाद लड़की कहती है कि उसकी कुड़माई हो गई है, और रेशम से कढ़ा हुआ सालू दिखाती है। यह सुनकर लहना गुस्से में सुध-बुध खो बैठता है। कहानी की पृष्ठभूमि प्रथम विश्व युद्ध की है। लहना सिंह सूबेदार हजारा सिंह और उसके बेटे बोधा सिंह के साथ युद्ध में जाता है। लड़की अब सूबेदार हजारा सिंह की पत्नी है और उसने लहना से कहा था कि उसके पति और बेटे की रक्षा करना। भीषण सर्दी में लहना अपना कंबल और जर्सी बोधा सिंह को दे देता है। नकली लपटन साहब का भांडा लहना सिंह फोड़ता है। घायल लहना अंत में वजीरा सिंह से कहता है — 'घर जाओ तो कह देना कि मुझे जो उसने कहा था, वह मैंने कर दिया।' इस प्रकार कहानी त्याग, प्रेम और कर्तव्य की कहानी है।";
-$("loadSample").addEventListener("click", function(){
-$("pasteBox").value = SAMPLE;
+var SAMPLE="उसने कहा था चंद्रधर शर्मा 'गुलेरी' की प्रसिद्ध कहानी है। कहानी का नायक लहना सिंह है, जो सिख रेजिमेंट का सिपाही है। बचपन में अमृतसर की गलियों में लहना की मुलाकात एक लड़की से होती है, जिससे वह पूछता है — 'तेरी कुड़माई हो गई?' लड़की 'धत्' कहकर भाग जाती है। कुछ समय बाद लड़की कहती है कि उसकी कुड़माई हो गई है, और रेशम से कढ़ा हुआ सालू दिखाती है। यह सुनकर लहना गुस्से में सुध-बुध खो बैठता है। कहानी की पृष्ठभूमि प्रथम विश्व युद्ध की है। लहना सिंह सूबेदार हजारा सिंह और उसके बेटे बोधा सिंह के साथ युद्ध में जाता है। लड़की अब सूबेदार हजारा सिंह की पत्नी है और उसने लहना से कहा था कि उसके पति और बेटे की रक्षा करना। भीषण सर्दी में लहना अपना कंबल और जर्सी बोधा सिंह को दे देता है। नकली लपटन साहब का भांडा लहना सिंह फोड़ता है। घायल लहना अंत में वजीरा सिंह से कहता है — 'घर जाओ तो कह देना कि मुझे जो उसने कहा था, वह मैंने कर दिया।' इस प्रकार कहानी त्याग, प्रेम और कर्तव्य की कहानी है।";
+$("loadSample").addEventListener("click",function(){
+$("pasteBox").value=SAMPLE;
 $("usePaste").click();
 });
-function pillGroup(containerId, cb){
-var box = $(containerId);
-box.addEventListener("click", function(e){
-var btn = e.target.closest(".pill");
-if (!btn) return;
-box.querySelectorAll(".pill").forEach(function(p){ p.setAttribute("aria-pressed", "false"); });
-btn.setAttribute("aria-pressed", "true");
+function pillGroup(containerId,cb){
+var box=$(containerId);
+box.addEventListener("click",function(e){
+var btn=e.target.closest(".pill");
+if(!btn)return;
+box.querySelectorAll(".pill").forEach(function(p){p.setAttribute("aria-pressed","false");});
+btn.setAttribute("aria-pressed","true");
 cb(btn);
 });
 }
-pillGroup("countPills", function(btn){
-state.wantCount = parseInt(btn.getAttribute("data-count"), 10);
-$("countRange").value = state.wantCount;
-$("countNum").textContent = state.wantCount;
+pillGroup("countPills",function(btn){
+state.wantCount=parseInt(btn.getAttribute("data-count"),10);
+$("countRange").value=state.wantCount;
+$("countNum").textContent=state.wantCount;
 });
-$("countRange").addEventListener("input", function(){
-state.wantCount = parseInt(this.value, 10);
-$("countNum").textContent = state.wantCount;
+$("countRange").addEventListener("input",function(){
+state.wantCount=parseInt(this.value,10);
+$("countNum").textContent=state.wantCount;
 $("countPills").querySelectorAll(".pill").forEach(function(p){
-p.setAttribute("aria-pressed", parseInt(p.getAttribute("data-count"), 10) === state.wantCount ? "true" : "false");
+p.setAttribute("aria-pressed",parseInt(p.getAttribute("data-count"),10)===state.wantCount?"true":"false");
 });
 });
-pillGroup("langPills", function(btn){ state.language = btn.getAttribute("data-lang"); });
-pillGroup("diffPills", function(btn){ state.difficulty = btn.getAttribute("data-diff"); });
-pillGroup("modePills", function(btn){ state.mode = btn.getAttribute("data-mode"); });
-pillGroup("scanLangPills", function(btn){
-state.scanLang = btn.getAttribute("data-scanlang");
-try { localStorage.setItem("pdf-to-mcq-scan-lang", state.scanLang); } catch(e){}
+pillGroup("langPills",function(btn){state.language=btn.getAttribute("data-lang");});
+pillGroup("diffPills",function(btn){state.difficulty=btn.getAttribute("data-diff");});
+pillGroup("modePills",function(btn){state.mode=btn.getAttribute("data-mode");if(state.historyId&&state.questions.length&&$("quizCard").classList.contains("show")){state.progressDirty=true;saveProgress();}});
+pillGroup("scanLangPills",function(btn){
+state.scanLang=btn.getAttribute("data-scanlang");
+try{localStorage.setItem("pdf-to-mcq-scan-lang",state.scanLang);}catch(e){}
 });
 (function loadScanLang(){
-var saved = "";
-try { saved = localStorage.getItem("pdf-to-mcq-scan-lang") || ""; } catch(e){}
-if (saved === "hin" || saved === "eng" || saved === "hin+eng"){
-state.scanLang = saved;
+var saved="";
+try{saved=localStorage.getItem("pdf-to-mcq-scan-lang")||"";}catch(e){}
+if(saved==="hin"||saved==="eng"||saved==="hin+eng"){
+state.scanLang=saved;
 $("scanLangPills").querySelectorAll(".pill").forEach(function(p){
-p.setAttribute("aria-pressed", p.getAttribute("data-scanlang") === saved ? "true" : "false");
+p.setAttribute("aria-pressed",p.getAttribute("data-scanlang")===saved?"true":"false");
 });
 }
 })();
-function buildPrompt(mode, count){
-count = count || state.wantCount;
+function buildPrompt(mode,count){
+count=count||state.wantCount;
 var langLine;
-if (state.language === "hindi")
-langLine = "Write every question, all options and every explanation in Hindi using Devanagari script (हिंदी), even if the source is in English. Keep proper names and technical terms accurate.";
-else if (state.language === "english")
-langLine = "Write every question, all options and every explanation in simple English, even if the source is in Hindi. Keep proper names accurate.";
+if(state.language==="hindi")
+langLine="Write every question, all options and every explanation in Hindi using Devanagari script (हिंदी), even if the source is in English. Keep proper names and technical terms accurate.";
+else if(state.language==="english")
+langLine="Write every question, all options and every explanation in simple English, even if the source is in Hindi. Keep proper names accurate.";
 else
-langLine = "Write questions, options and explanations in the SAME language and script as the source document: if the source is Hindi, use Hindi in Devanagari script; if it is English, use English. Do not use Hinglish/Roman Hindi.";
+langLine="Write questions, options and explanations in the SAME language and script as the source document: if the source is Hindi, use Hindi in Devanagari script; if it is English, use English. Do not use Hinglish/Roman Hindi.";
 var diffLine;
-if (state.difficulty === "easy")
-diffLine = "Difficulty: EASY — direct facts, names, definitions and one-line recall questions.";
-else if (state.difficulty === "hard")
-diffLine = "Difficulty: HARD — reasoning, cause-effect, inference, 'why/how' and closely-confusable options that need deep understanding of the chapter.";
+if(state.difficulty==="easy")
+diffLine="Difficulty: EASY — direct facts, names, definitions and one-line recall questions.";
+else if(state.difficulty==="hard")
+diffLine="Difficulty: HARD — reasoning, cause-effect, inference, 'why/how' and closely-confusable options that need deep understanding of the chapter.";
 else
-diffLine = "Difficulty: MIXED like a board exam — about 40% direct facts, 40% understanding, 20% reasoning/application.";
-return [
+diffLine="Difficulty: MIXED like a board exam — about 40% direct facts, 40% understanding, 20% reasoning/application.";
+return[
 "You are an expert Indian board-exam (Bihar Board / CBSE, Class 9-12) question setter.",
-"Read the attached document carefully and create EXACTLY " + count + " multiple-choice questions (MCQs) based ONLY on its content.",
+"Read the attached document carefully and create EXACTLY "+count+" multiple-choice questions (MCQs) based ONLY on its content.",
 "",
 "Rules:",
-"1. " + langLine,
-"2. " + diffLine,
-mode === "images"
-? "3. Cover ALL the attached pages evenly — do not take every question from the first page. Do not repeat the same fact twice. No duplicate or near-duplicate questions."
-: "3. Cover the WHOLE document evenly — beginning, middle and end. Do not repeat the same fact twice. No duplicate or near-duplicate questions.",
+"1. "+langLine,
+"2. "+diffLine,
+mode==="images"
+?"3. Cover ALL the attached pages evenly — do not take every question from the first page. Do not repeat the same fact twice. No duplicate or near-duplicate questions."
+:"3. Cover the WHOLE document evenly — beginning, middle and end. Do not repeat the same fact twice. No duplicate or near-duplicate questions.",
 "4. Each question must have exactly 4 options with exactly ONE correct answer. The 3 wrong options must be plausible and from the same topic/chapter, similar in length to the correct one. Never use 'All of the above' / 'उपरोक्त सभी'.",
 "5. Do not invent facts that are not in the document. If the document is a story/poem, ask about characters, events, dialogues, theme, author and language points present in it. If it is science/maths, include concept and formula-based questions from the document.",
 "6. Shuffle the position of the correct answer randomly across A, B, C and D — do not put most answers at one letter.",
 "7. For each question give a short explanation (1-2 lines, same language) saying why the correct option is right, and a 'source' field with the page number or the exact line/topic from the document it is based on.",
 "8. Ignore page headers, footers, page numbers, watermarks and advertisements in the document.",
-mode === "text"
-? "9. The source is text extracted or OCR-scanned (Hindi/English) from a PDF, so spacing may be broken (especially Hindi/Devanagari words split with spaces), some characters may be misread by the scan, and markers like [Page 3] may appear. Reconstruct the correct words from context and ignore obvious scan garbage; use page markers only for the 'source' field."
-: mode === "images"
-? "9. The attached images are scanned/photo pages of the document, in order. Read the printed text in each image carefully, including Hindi/Devanagari script, headings, dialogues and any question-answer sections. Ignore cover pages, contents/index pages and blank pages if they appear. Base every question only on text you can actually read in these images; put the page number (given with the images) in the 'source' field."
-: "9. Read every page of the PDF, including scanned or image pages.",
+mode==="text"
+?"9. The source is text extracted or OCR-scanned (Hindi/English) from a PDF, so spacing may be broken (especially Hindi/Devanagari words split with spaces), some characters may be misread by the scan, and markers like [Page 3] may appear. Reconstruct the correct words from context and ignore obvious scan garbage; use page markers only for the 'source' field."
+:mode==="images"
+?"9. The attached images are scanned/photo pages of the document, in order. Read the printed text in each image carefully, including Hindi/Devanagari script, headings, dialogues and any question-answer sections. Ignore cover pages, contents/index pages and blank pages if they appear. Base every question only on text you can actually read in these images; put the page number (given with the images) in the 'source' field."
+:"9. Read every page of the PDF, including scanned or image pages.",
 "",
 "Return ONLY valid JSON in this exact shape, no markdown, no extra text:",
 '{"questions":[{"question":"...","options":["...","...","...","..."],"answer":0,"explanation":"...","source":"..."}]}',
 '"answer" is the 0-based index of the correct option (0=A, 1=B, 2=C, 3=D).'
 ].join("\n");
 }
-function sampleText(text, cap){
-if (text.length <= cap) return text;
-var slices = 10;
-var per = Math.floor(cap / slices);
-var out = [];
-for (var i = 0; i < slices; i++){
-var start = Math.floor(i * (text.length - per) / (slices - 1));
-out.push(text.slice(start, start + per));
+function sampleText(text,cap){
+if(text.length<=cap)return text;
+var slices=10;
+var per=Math.floor(cap/slices);
+var out=[];
+for(var i=0;i<slices;i++){
+var start=Math.floor(i*(text.length-per)/(slices-1));
+out.push(text.slice(start,start+per));
 }
 return out.join("\n\n[... some middle sections omitted ...]\n\n");
 }
 function sourceText(){
-return state.sourceKind === "text" ? state.pasteText : state.extractedText;
+return state.sourceKind==="text"?state.pasteText:state.extractedText;
 }
-function textIsUsable(text, pages){
-var clean = (text || "").replace(/\[Page \d+\]/g, "").trim();
-var need = pages ? Math.max(400, Math.min(4000, pages * 150)) : 400;
-return clean.length >= need;
+function textIsUsable(text,pages){
+var clean=(text||"").replace(/\[Page \d+\]/g,"").trim();
+var need=pages?Math.max(400,Math.min(4000,pages*150)):400;
+return clean.length>=need;
 }
 function hasUsableText(){
-return textIsUsable(sourceText(), state.sourceKind === "pdf" ? state.pdfPageCount : 0);
+return textIsUsable(sourceText(),state.sourceKind==="pdf"?state.pdfPageCount:0);
 }
 function textLooksBroken(text){
-var clean = (text || "").replace(/\[Page \d+\]/g, " ");
-var dev = (clean.match(/[\u0900-\u097F]/g) || []).length;
-if (dev < 200) return false;
-var tokens = clean.split(/\s+/).filter(Boolean);
-var devTokens = 0, tiny = 0;
+var clean=(text||"").replace(/\[Page \d+\]/g," ");
+var dev=(clean.match(/[\u0900-\u097F]/g)||[]).length;
+if(dev<200)return false;
+var tokens=clean.split(/\s+/).filter(Boolean);
+var devTokens=0,tiny=0;
 tokens.forEach(function(t){
-var d = t.replace(/[^\u0900-\u097F]/g, "");
-if (d){ devTokens++; if (d.length <= 2) tiny++; }
+var d=t.replace(/[^\u0900-\u097F]/g,"");
+if(d){devTokens++;if(d.length<=2)tiny++;}
 });
-return devTokens > 100 && tiny / devTokens > 0.5;
+return devTokens>100&&tiny/devTokens>0.5;
 }
 function needsVisualReading(){
-if (state.sourceKind !== "pdf") return false;
-return !hasUsableText() || textLooksBroken(state.extractedText);
+if(state.sourceKind!=="pdf")return false;
+return!hasUsableText()||textLooksBroken(state.extractedText);
 }
 function routeNote(ocrNeeded){
-if (ocrNeeded)
+if(ocrNeeded)
 return getKey()
-? " This is an OCR-needed PDF — on Generate it will go straight to Gemini, skipping the slow scan (OCR)."
-: " This is an OCR-needed PDF — for the fast path, add a Gemini key in step 1 and it will go straight to Gemini, skipping OCR. Without a Gemini key, the Groq scan (OCR) backup runs, which is slow.";
+?" This is an OCR-needed PDF — on Generate it will go straight to Gemini, skipping the slow scan (OCR)."
+:" This is an OCR-needed PDF — for the fast path, add a Gemini key in step 1 and it will go straight to Gemini, skipping OCR. Without a Gemini key, the Groq scan (OCR) backup runs, which is slow.";
 return getGroqKey()
-? " On Generate, Groq runs first (fast) and Gemini is the backup."
-: getKey()
-? " There is no Groq key, so Gemini will run. Add a Groq key and text PDFs will be even faster."
-: " Add a Groq key in step 1 — text PDFs are faster with Groq.";
+?" On Generate, Groq runs first (fast) and Gemini is the backup."
+:getKey()
+?" There is no Groq key, so Gemini will run. Add a Groq key and text PDFs will be even faster."
+:" Add a Groq key in step 1 — text PDFs are faster with Groq.";
 }
 function autoRouteProvider(){
-if (!state.sourceKind) return;
-var ocrNeeded = needsVisualReading();
-if (ocrNeeded){
-if (getKey() || !getGroqKey()) setProvider("gemini", false);
-else setProvider("groq", false);
-} else {
-if (getGroqKey() || !getKey()) setProvider("groq", false);
-else setProvider("gemini", false);
+if(!state.sourceKind)return;
+var ocrNeeded=needsVisualReading();
+if(ocrNeeded){
+if(getKey()||!getGroqKey())setProvider("gemini",false);
+else setProvider("groq",false);
+}else{
+if(getGroqKey()||!getKey())setProvider("groq",false);
+else setProvider("gemini",false);
 }
 }
 function canRenderPages(){
-return state.sourceKind === "pdf" && !!state.pdfBuffer && !!window.pdfjsLib;
+return state.sourceKind==="pdf"&&!!state.pdfBuffer&&!!window.pdfjsLib;
 }
-function choosePageNumbers(total, maxPages){
-if (total <= maxPages){
-var all = [];
-for (var i = 1; i <= total; i++) all.push(i);
+function choosePageNumbers(total,maxPages){
+if(total<=maxPages){
+var all=[];
+for(var i=1;i<=total;i++)all.push(i);
 return all;
 }
-var picked = [];
-for (var j = 0; j < maxPages; j++){
-var n = Math.round(1 + j * (total - 1) / (maxPages - 1));
-if (picked.indexOf(n) === -1) picked.push(n);
+var picked=[];
+for(var j=0;j<maxPages;j++){
+var n=Math.round(1+j*(total-1)/(maxPages-1));
+if(picked.indexOf(n)===-1)picked.push(n);
 }
 return picked;
 }
-function renderPageCanvas(pdf, pageNum, targetWidth){
+function renderPageCanvas(pdf,pageNum,targetWidth){
 return pdf.getPage(pageNum).then(function(page){
-var base = page.getViewport({ scale: 1 });
-var scale = Math.min(3, targetWidth / base.width);
-var viewport = page.getViewport({ scale: scale });
-var canvas = document.createElement("canvas");
-canvas.width = Math.round(viewport.width);
-canvas.height = Math.round(viewport.height);
-var ctx = canvas.getContext("2d");
-ctx.fillStyle = "#ffffff";
-ctx.fillRect(0, 0, canvas.width, canvas.height);
-return page.render({ canvasContext: ctx, viewport: viewport }).promise.then(function(){
-if (page.cleanup) page.cleanup();
+var base=page.getViewport({scale:1});
+var scale=Math.min(3,targetWidth/base.width);
+var viewport=page.getViewport({scale:scale});
+var canvas=document.createElement("canvas");
+canvas.width=Math.round(viewport.width);
+canvas.height=Math.round(viewport.height);
+var ctx=canvas.getContext("2d");
+ctx.fillStyle="#ffffff";
+ctx.fillRect(0,0,canvas.width,canvas.height);
+return page.render({canvasContext:ctx,viewport:viewport}).promise.then(function(){
+if(page.cleanup)page.cleanup();
 return canvas;
 });
 });
 }
 function renderPdfPageImages(maxPages){
-if (!canRenderPages())
+if(!canRenderPages())
 return Promise.reject(new Error("Could not create images of the PDF pages. Refresh the page and upload the PDF again."));
 setGenNote("This is a scanned PDF — creating page images so the AI can read the pages and make MCQs…");
-return pdfjsLib.getDocument({ data: new Uint8Array(state.pdfBuffer.slice(0)) }).promise.then(function(pdf){
-var total = pdf.numPages;
-state.pdfPageCount = total;
-var pageNums = choosePageNumbers(total, maxPages);
-var images = [];
-var chain = Promise.resolve();
-pageNums.forEach(function(pageNum, idx){
-chain = chain.then(function(){
-setGenNote("Creating an image of scanned page " + pageNum + " (" + (idx + 1) + "/" + pageNums.length + ")…");
-return renderPageCanvas(pdf, pageNum, 1150).then(function(canvas){
-images.push({ page: pageNum, dataUrl: canvas.toDataURL("image/jpeg", 0.72) });
-canvas.width = 0; canvas.height = 0;
+return pdfjsLib.getDocument({data:new Uint8Array(state.pdfBuffer.slice(0))}).promise.then(function(pdf){
+var total=pdf.numPages;
+state.pdfPageCount=total;
+var pageNums=choosePageNumbers(total,maxPages);
+var images=[];
+var chain=Promise.resolve();
+pageNums.forEach(function(pageNum,idx){
+chain=chain.then(function(){
+setGenNote("Creating an image of scanned page "+pageNum+" ("+(idx+1)+"/"+pageNums.length+")…");
+return renderPageCanvas(pdf,pageNum,1150).then(function(canvas){
+images.push({page:pageNum,dataUrl:canvas.toDataURL("image/jpeg",0.72)});
+canvas.width=0;canvas.height=0;
 });
 });
 });
 return chain.then(function(){
-if (pdf.destroy) pdf.destroy();
-if (!images.length) throw new Error("No page image could be created. Please try another PDF.");
-return { images: images, totalPages: total };
+if(pdf.destroy)pdf.destroy();
+if(!images.length)throw new Error("No page image could be created. Please try another PDF.");
+return{images:images,totalPages:total};
 });
 });
 }
-var tesseractLoading = null;
+var tesseractLoading=null;
 function loadTesseract(){
-if (window.Tesseract) return Promise.resolve(window.Tesseract);
-if (tesseractLoading) return tesseractLoading;
-tesseractLoading = new Promise(function(resolve, reject){
-var script = document.createElement("script");
-var timer = setTimeout(function(){
-tesseractLoading = null;
+if(window.Tesseract)return Promise.resolve(window.Tesseract);
+if(tesseractLoading)return tesseractLoading;
+tesseractLoading=new Promise(function(resolve,reject){
+var script=document.createElement("script");
+var timer=setTimeout(function(){
+tesseractLoading=null;
 reject(new Error("The scan (OCR) library did not load — the connection looks slow."));
-}, 45000);
-script.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
-script.onload = function(){
+},45000);
+script.src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
+script.onload=function(){
 clearTimeout(timer);
-if (window.Tesseract) resolve(window.Tesseract);
-else { tesseractLoading = null; reject(new Error("The scan (OCR) library did not load.")); }
+if(window.Tesseract)resolve(window.Tesseract);
+else{tesseractLoading=null;reject(new Error("The scan (OCR) library did not load."));}
 };
-script.onerror = function(){
+script.onerror=function(){
 clearTimeout(timer);
-tesseractLoading = null;
+tesseractLoading=null;
 reject(new Error("The scan (OCR) library did not load — please check your internet connection."));
 };
 document.head.appendChild(script);
@@ -1165,54 +982,54 @@ document.head.appendChild(script);
 return tesseractLoading;
 }
 function scanLangLabel(){
-return state.scanLang === "hin" ? "Hindi"
-: state.scanLang === "eng" ? "English" : "Hindi + English";
+return state.scanLang==="hin"?"Hindi"
+:state.scanLang==="eng"?"English":"Hindi + English";
 }
 function ocrTextLooksReal(text){
-var clean = (text || "").replace(/\[Page \d+\]/g, "");
-var nonSpace = clean.replace(/\s/g, "").length;
-if (!nonSpace) return false;
-var meaningful = (clean.match(/[ऀ-ॿA-Za-z0-9]/g) || []).length;
-return meaningful / nonSpace > 0.55;
+var clean=(text||"").replace(/\[Page \d+\]/g,"");
+var nonSpace=clean.replace(/\s/g,"").length;
+if(!nonSpace)return false;
+var meaningful=(clean.match(/[ऀ-ॿA-Za-z0-9]/g)||[]).length;
+return meaningful/nonSpace>0.55;
 }
 function ocrScannedPdf(){
-if (state.ocrText && state.ocrLang === state.scanLang)
-return Promise.resolve({ text: state.ocrText, pages: state.pdfPageCount });
-if (!canRenderPages())
+if(state.ocrText&&state.ocrLang===state.scanLang)
+return Promise.resolve({text:state.ocrText,pages:state.pdfPageCount});
+if(!canRenderPages())
 return Promise.reject(new Error("The PDF pages could not be scanned."));
-var maxPages = Math.min(12, Math.max(5, Math.ceil(state.wantCount / 2)));
-setGenNote("This is a scanned PDF — extracting text with a " + scanLangLabel() + " scan (OCR). Scan data downloads the first time, so it may take a while…");
+var maxPages=Math.min(12,Math.max(5,Math.ceil(state.wantCount/2)));
+setGenNote("This is a scanned PDF — extracting text with a "+scanLangLabel()+" scan (OCR). Scan data downloads the first time, so it may take a while…");
 return loadTesseract().then(function(Tesseract){
-return pdfjsLib.getDocument({ data: new Uint8Array(state.pdfBuffer.slice(0)) }).promise.then(function(pdf){
-var total = pdf.numPages;
-state.pdfPageCount = total;
-var pageNums = choosePageNumbers(total, maxPages);
-var langs = state.scanLang.split("+");
-var lastStatus = "";
-return Tesseract.createWorker(langs, 1, {
-logger: function(m){
-if (!m || !m.status) return;
-var pct = Math.round((m.progress || 0) * 100);
-var key = m.status + ":" + Math.floor(pct / 25);
-if (key === lastStatus) return;
-lastStatus = key;
-if (/loading|initializing|downloading/i.test(m.status))
-setGenNote(scanLangLabel() + " scan data is being prepared (" + pct + "%)…");
+return pdfjsLib.getDocument({data:new Uint8Array(state.pdfBuffer.slice(0))}).promise.then(function(pdf){
+var total=pdf.numPages;
+state.pdfPageCount=total;
+var pageNums=choosePageNumbers(total,maxPages);
+var langs=state.scanLang.split("+");
+var lastStatus="";
+return Tesseract.createWorker(langs,1,{
+logger:function(m){
+if(!m||!m.status)return;
+var pct=Math.round((m.progress||0)*100);
+var key=m.status+":"+Math.floor(pct/25);
+if(key===lastStatus)return;
+lastStatus=key;
+if(/loading|initializing|downloading/i.test(m.status))
+setGenNote(scanLangLabel()+" scan data is being prepared ("+pct+"%)…");
 }
 }).then(function(worker){
-var pageTexts = [];
-var chain = Promise.resolve();
-pageNums.forEach(function(pageNum, idx){
-chain = chain.then(function(){
-setGenNote(scanLangLabel() + " scan in progress — page " + pageNum +
-" (" + (idx + 1) + "/" + pageNums.length + ")…");
-return renderPageCanvas(pdf, pageNum, 1500).then(function(canvas){
+var pageTexts=[];
+var chain=Promise.resolve();
+pageNums.forEach(function(pageNum,idx){
+chain=chain.then(function(){
+setGenNote(scanLangLabel()+" scan in progress — page "+pageNum+
+" ("+(idx+1)+"/"+pageNums.length+")…");
+return renderPageCanvas(pdf,pageNum,1500).then(function(canvas){
 return worker.recognize(canvas).then(function(result){
-var text = result && result.data && result.data.text ? result.data.text.trim() : "";
-pageTexts.push("[Page " + pageNum + "] " + text);
-canvas.width = 0; canvas.height = 0;
-}, function(err){
-canvas.width = 0; canvas.height = 0;
+var text=result&&result.data&&result.data.text?result.data.text.trim():"";
+pageTexts.push("[Page "+pageNum+"] "+text);
+canvas.width=0;canvas.height=0;
+},function(err){
+canvas.width=0;canvas.height=0;
 throw err;
 });
 });
@@ -1220,15 +1037,15 @@ throw err;
 });
 return chain.then(function(){
 return worker.terminate().then(function(){
-if (pdf.destroy) pdf.destroy();
-var text = pageTexts.join("\n\n").replace(/[ \t]+/g, " ").trim();
-state.ocrText = text;
-state.ocrLang = state.scanLang;
-return { text: text, pages: pageNums.length, totalPages: total };
+if(pdf.destroy)pdf.destroy();
+var text=pageTexts.join("\n\n").replace(/[ \t]+/g," ").trim();
+state.ocrText=text;
+state.ocrLang=state.scanLang;
+return{text:text,pages:pageNums.length,totalPages:total};
 });
-}, function(err){
+},function(err){
 return worker.terminate().then(function(){
-if (pdf.destroy) pdf.destroy();
+if(pdf.destroy)pdf.destroy();
 throw err;
 });
 });
@@ -1237,84 +1054,84 @@ throw err;
 });
 }
 function prepareGeminiParts(){
-if (state.sourceKind === "pdf" && state.pdfBase64){
+if(state.sourceKind==="pdf"&&state.pdfBase64){
 return Promise.resolve([
-{ inline_data: { mime_type: "application/pdf", data: state.pdfBase64 } },
-{ text: buildPrompt("pdf") }
+{inline_data:{mime_type:"application/pdf",data:state.pdfBase64}},
+{text:buildPrompt("pdf")}
 ]);
 }
-if ((hasUsableText() && !textLooksBroken(sourceText())) || !canRenderPages()){
+if((hasUsableText()&&!textLooksBroken(sourceText()))||!canRenderPages()){
 return Promise.resolve([
-{ text: buildPrompt("text") + "\n\n--- DOCUMENT TEXT START ---\n" + sampleText(sourceText() || "", 120000) + "\n--- DOCUMENT TEXT END ---" }
+{text:buildPrompt("text")+"\n\n--- DOCUMENT TEXT START ---\n"+sampleText(sourceText()||"",120000)+"\n--- DOCUMENT TEXT END ---"}
 ]);
 }
 return renderPdfPageImages(12).then(function(result){
-var parts = result.images.map(function(img){
-return { inline_data: { mime_type: "image/jpeg", data: img.dataUrl.split(",")[1] } };
+var parts=result.images.map(function(img){
+return{inline_data:{mime_type:"image/jpeg",data:img.dataUrl.split(",")[1]}};
 });
-parts.push({ text: buildPrompt("images") +
-"\n\nAttached page images are pages " + result.images.map(function(i){ return i.page; }).join(", ") +
-" of a " + result.totalPages + "-page scanned PDF, in this order." });
+parts.push({text:buildPrompt("images")+
+"\n\nAttached page images are pages "+result.images.map(function(i){return i.page;}).join(", ")+
+" of a "+result.totalPages+"-page scanned PDF, in this order."});
 return parts;
 });
 }
-function callGemini(model, key, parts){
-var body = {
-contents: [{ role: "user", parts: parts }],
-generationConfig: {
-temperature: 0.4,
-maxOutputTokens: 32768,
-responseMimeType: "application/json"
+function callGemini(model,key,parts){
+var body={
+contents:[{role:"user",parts:parts}],
+generationConfig:{
+temperature:0.4,
+maxOutputTokens:32768,
+responseMimeType:"application/json"
 }
 };
-return fetch("https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent", {
-method: "POST",
-headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-body: JSON.stringify(body)
+return fetch("https://generativelanguage.googleapis.com/v1beta/models/"+model+":generateContent",{
+method:"POST",
+headers:{"Content-Type":"application/json","x-goog-api-key":key},
+body:JSON.stringify(body)
 }).then(function(res){
 return res.text().then(function(txt){
-if (!res.ok){
-var err = new Error(friendlyError(res.status, txt));
-err.status = res.status;
-err.body = txt;
+if(!res.ok){
+var err=new Error(friendlyError(res.status,txt));
+err.status=res.status;
+err.body=txt;
 throw err;
 }
 var data;
-try { data = JSON.parse(txt); }
-catch(e){ throw new Error("Gemini's reply could not be understood. Please press Generate again."); }
-var cand = data.candidates && data.candidates[0];
-if (!cand || !cand.content || !cand.content.parts){
-var reason = cand && cand.finishReason ? cand.finishReason : "";
-throw new Error("The AI did not return MCQs" + (reason ? " (" + reason + ")" : "") + ". Try another PDF or fewer MCQs (for example 20).");
+try{data=JSON.parse(txt);}
+catch(e){throw new Error("Gemini's reply could not be understood. Please press Generate again.");}
+var cand=data.candidates&&data.candidates[0];
+if(!cand||!cand.content||!cand.content.parts){
+var reason=cand&&cand.finishReason?cand.finishReason:"";
+throw new Error("The AI did not return MCQs"+(reason?" ("+reason+")":"")+". Try another PDF or fewer MCQs (for example 20).");
 }
-var out = cand.content.parts.map(function(p){ return p.text || ""; }).join("");
+var out=cand.content.parts.map(function(p){return p.text||"";}).join("");
 return out;
 });
 });
 }
 function geminiGenerate(key){
 return fetchGeminiModels(key).catch(function(err){
-if (err.status === 400 || err.status === 401 || err.status === 403) throw err;
-return [];
+if(err.status===400||err.status===401||err.status===403)throw err;
+return[];
 }).then(function(models){
-var chosen = $("modelSelect").value;
-var list = [];
-function add(m){ if (m && list.indexOf(m) === -1) list.push(m); }
-if (chosen && chosen !== "auto") add(chosen);
+var chosen=$("modelSelect").value;
+var list=[];
+function add(m){if(m&&list.indexOf(m)===-1)list.push(m);}
+if(chosen&&chosen!=="auto")add(chosen);
 models.forEach(add);
 FALLBACK_MODELS.forEach(add);
-list = list.slice(0, 6);
+list=list.slice(0,6);
 return prepareGeminiParts().then(function(parts){
 function attempt(i){
-var model = list[i];
-setGenNote("Creating " + state.wantCount + " MCQs with Gemini model " + model + "…");
-return callGemini(model, key, parts).then(function(raw){
-state.usedModel = "Gemini · " + model;
+var model=list[i];
+setGenNote("Creating "+state.wantCount+" MCQs with Gemini model "+model+"…");
+return callGemini(model,key,parts).then(function(raw){
+state.usedModel="Gemini · "+model;
 return parseQuestions(raw);
 }).catch(function(err){
-if ((isModelError(err) || err.status >= 500) && i < list.length - 1){
-setGenNote(model + " did not work on this key, trying the next available model…");
-return attempt(i + 1);
+if((isModelError(err)||err.status>=500)&&i<list.length-1){
+setGenNote(model+" did not work on this key, trying the next available model…");
+return attempt(i+1);
 }
 throw err;
 });
@@ -1323,258 +1140,277 @@ return attempt(0);
 });
 });
 }
-function groqChat(key, body, extras){
-function handle(res, txt){
-if (!res.ok){
-var err = new Error(groqFriendlyError(res.status, txt));
-err.status = res.status;
-err.body = txt;
+function groqChat(key,body,extras){
+function handle(res,txt){
+if(!res.ok){
+var err=new Error(groqFriendlyError(res.status,txt));
+err.status=res.status;
+err.body=txt;
 throw err;
 }
 var data;
-try { data = JSON.parse(txt); }
-catch(e){ throw new Error("Groq's reply could not be understood. Please press Generate again."); }
-var msg = data.choices && data.choices[0] && data.choices[0].message;
-if (!msg || !msg.content)
+try{data=JSON.parse(txt);}
+catch(e){throw new Error("Groq's reply could not be understood. Please press Generate again.");}
+var msg=data.choices&&data.choices[0]&&data.choices[0].message;
+if(!msg||!msg.content)
 throw new Error("Groq did not return MCQs. Try fewer MCQs (for example 20) and press Generate again.");
 return msg.content;
 }
 function send(withExtras){
-var payload = {};
-Object.keys(body).forEach(function(k){ payload[k] = body[k]; });
-if (withExtras && extras){
-Object.keys(extras).forEach(function(k){ payload[k] = extras[k]; });
+var payload={};
+Object.keys(body).forEach(function(k){payload[k]=body[k];});
+if(withExtras&&extras){
+Object.keys(extras).forEach(function(k){payload[k]=extras[k];});
 }
-return fetch("https://api.groq.com/openai/v1/chat/completions", {
-method: "POST",
-headers: { "Content-Type": "application/json", "Authorization": "Bearer " + key },
-body: JSON.stringify(payload)
+return fetch("https://api.groq.com/openai/v1/chat/completions",{
+method:"POST",
+headers:{"Content-Type":"application/json","Authorization":"Bearer "+key},
+body:JSON.stringify(payload)
 });
 }
 return send(true).then(function(res){
 return res.text().then(function(txt){
-if (!res.ok && res.status === 400 && extras && /response_format|reasoning/i.test(txt)){
+if(!res.ok&&res.status===400&&extras&&/response_format|reasoning/i.test(txt)){
 return send(false).then(function(res2){
-return res2.text().then(function(txt2){ return handle(res2, txt2); });
+return res2.text().then(function(txt2){return handle(res2,txt2);});
 });
 }
-return handle(res, txt);
+return handle(res,txt);
 });
 });
 }
-function callGroq(model, key, text){
-var prompt = buildPrompt("text") + "\n\n--- DOCUMENT TEXT START ---\n" + text + "\n--- DOCUMENT TEXT END ---";
-return groqChat(key, {
-model: model,
-temperature: 0.4,
-max_completion_tokens: 8192,
-messages: [
-{ role: "system", content: "You return only valid JSON, no markdown." },
-{ role: "user", content: prompt }
+function callGroq(model,key,text){
+var prompt=buildPrompt("text")+"\n\n--- DOCUMENT TEXT START ---\n"+text+"\n--- DOCUMENT TEXT END ---";
+return groqChat(key,{
+model:model,
+temperature:0.4,
+max_completion_tokens:8192,
+messages:[
+{role:"system",content:"You return only valid JSON, no markdown."},
+{role:"user",content:prompt}
 ]
-}, { response_format: { type: "json_object" }, reasoning_effort: "low" });
+},{response_format:{type:"json_object"},reasoning_effort:"low"});
 }
 function groqScannedGenerate(key){
 return ocrScannedPdf().then(function(ocr){
-if (textIsUsable(ocr.text, ocr.pages) && ocrTextLooksReal(ocr.text)){
-state.extractedText = ocr.text;
-setGenNote("Text was extracted with the " + scanLangLabel() + " scan — now Groq is creating " +
-state.wantCount + " MCQs from that text…");
+if(textIsUsable(ocr.text,ocr.pages)&&ocrTextLooksReal(ocr.text)){
+state.extractedText=ocr.text;
+setGenNote("Text was extracted with the "+scanLangLabel()+" scan — now Groq is creating "+
+state.wantCount+" MCQs from that text…");
 return groqTextGenerate(key).then(function(questions){
-state.usedModel = scanLangLabel() + " scan (OCR) + " + state.usedModel;
+state.usedModel=scanLangLabel()+" scan (OCR) + "+state.usedModel;
 return questions;
 });
 }
 throw new Error("The scan (OCR) did not produce readable text from this PDF. Add a Gemini key in step 1 — scanned PDFs go straight to Gemini vision, with no OCR needed.");
-}, function(){
+},function(){
 throw new Error("The scan (OCR) could not be completed. Add a Gemini key in step 1 — scanned PDFs go straight to Gemini vision, with no OCR needed.");
 });
 }
 function groqGenerate(key){
-if (!hasUsableText()){
-if (canRenderPages()) return groqScannedGenerate(key);
+if(!hasUsableText()){
+if(canRenderPages())return groqScannedGenerate(key);
 return Promise.reject(new Error(
-"This is an OCR-needed PDF and its pages could not be scanned either. " +
+"This is an OCR-needed PDF and its pages could not be scanned either. "+
 "Add a Gemini key in step 1 — the PDF will then go straight to Gemini, with no OCR needed."));
 }
 return groqTextGenerate(key);
 }
 function groqTextGenerate(key){
-var text = sourceText();
-var devanagari = (text.match(/[ऀ-ॿ]/g) || []).length;
-var cap = devanagari > text.length * 0.2 ? 10000 : 16000;
-function attempt(modelIdx, capNow){
-var model = GROQ_MODELS[modelIdx];
-setGenNote("Groq (" + model + ") is creating " + state.wantCount + " MCQs from the PDF text…");
-return callGroq(model, key, sampleText(text, capNow)).then(function(raw){
-state.usedModel = "Groq · " + model;
+var text=sourceText();
+var devanagari=(text.match(/[ऀ-ॿ]/g)||[]).length;
+var cap=devanagari>text.length*0.2?10000:16000;
+function attempt(modelIdx,capNow){
+var model=GROQ_MODELS[modelIdx];
+setGenNote("Groq ("+model+") is creating "+state.wantCount+" MCQs from the PDF text…");
+return callGroq(model,key,sampleText(text,capNow)).then(function(raw){
+state.usedModel="Groq · "+model;
 return parseQuestions(raw);
 }).catch(function(err){
-var sentLen = Math.min(capNow, text.length);
-if (err.status === 413 && sentLen > 3000){
+var sentLen=Math.min(capNow,text.length);
+if(err.status===413&&sentLen>3000){
 setGenNote("The text is larger than Groq's free limit, so a smaller part is being sent and the request retried…");
-return attempt(modelIdx, Math.floor(sentLen / 2));
+return attempt(modelIdx,Math.floor(sentLen/2));
 }
-if ((err.status === 404 || err.status === 429 || err.status >= 500) && modelIdx < GROQ_MODELS.length - 1){
-setGenNote(model + " did not work, trying Groq's other model (" + GROQ_MODELS[modelIdx + 1] + ")…");
-return attempt(modelIdx + 1, capNow);
+if((err.status===404||err.status===429||err.status>=500)&&modelIdx<GROQ_MODELS.length-1){
+setGenNote(model+" did not work, trying Groq's other model ("+GROQ_MODELS[modelIdx+1]+")…");
+return attempt(modelIdx+1,capNow);
 }
 throw err;
 });
 }
-return attempt(0, cap);
+return attempt(0,cap);
 }
 function parseQuestions(raw){
-var text = String(raw || "").trim()
-.replace(/^```(?:json)?\s*/i, "")
-.replace(/\s*```$/, "");
-var start = text.indexOf("{");
-var end = text.lastIndexOf("}");
-if (start === -1 || end === -1) throw new Error("The AI's reply was not in MCQ format. Please press Generate again.");
+var text=String(raw||"").trim()
+.replace(/^```(?:json)?\s*/i,"")
+.replace(/\s*```$/,"");
+var start=text.indexOf("{");
+var end=text.lastIndexOf("}");
+if(start===-1||end===-1)throw new Error("The AI's reply was not in MCQ format. Please press Generate again.");
 var parsed;
-try { parsed = JSON.parse(text.slice(start, end + 1)); }
-catch(e){ throw new Error("The AI's reply was incomplete. Try fewer MCQs (for example 20) and press Generate again."); }
-var list = parsed.questions || parsed.mcqs || [];
-var seen = {};
-var questions = [];
+try{parsed=JSON.parse(text.slice(start,end+1));}
+catch(e){throw new Error("The AI's reply was incomplete. Try fewer MCQs (for example 20) and press Generate again.");}
+var list=parsed.questions||parsed.mcqs||[];
+var seen={};
+var questions=[];
 list.forEach(function(q){
-if (!q || !q.question || !Array.isArray(q.options) || q.options.length < 4) return;
-var opts = q.options.slice(0, 4).map(function(o){ return String(o).trim(); });
-if (opts.some(function(o){ return !o; })) return;
-var uniq = {};
-var dup = false;
+if(!q||!q.question||!Array.isArray(q.options)||q.options.length<4)return;
+var opts=q.options.slice(0,4).map(function(o){return String(o).trim();});
+if(opts.some(function(o){return!o;}))return;
+var uniq={};
+var dup=false;
 opts.forEach(function(o){
-var k = o.toLowerCase();
-if (uniq[k]) dup = true;
-uniq[k] = true;
+var k=o.toLowerCase();
+if(uniq[k])dup=true;
+uniq[k]=true;
 });
-if (dup) return;
-var ans = q.answer;
-if (typeof ans === "string"){
-var letter = ans.trim().toUpperCase();
-if (["A","B","C","D"].indexOf(letter) !== -1) ans = ["A","B","C","D"].indexOf(letter);
-else ans = parseInt(ans, 10);
+if(dup)return;
+var ans=q.answer;
+if(typeof ans==="string"){
+var letter=ans.trim().toUpperCase();
+if(["A","B","C","D"].indexOf(letter)!==-1)ans=["A","B","C","D"].indexOf(letter);
+else ans=parseInt(ans,10);
 }
-if (typeof ans !== "number" || isNaN(ans) || ans < 0 || ans > 3) return;
-var qkey = String(q.question).trim().toLowerCase().slice(0, 90);
-if (seen[qkey]) return;
-seen[qkey] = true;
+if(typeof ans!=="number"||isNaN(ans)||ans<0||ans>3)return;
+var qkey=String(q.question).trim().toLowerCase().slice(0,90);
+if(seen[qkey])return;
+seen[qkey]=true;
 questions.push({
-type: "AI MCQ",
-question: String(q.question).trim(),
-options: opts,
-answer: ans,
-explanation: q.explanation ? String(q.explanation).trim() : "",
-source: q.source ? String(q.source).trim() : ""
+type:"AI MCQ",
+question:String(q.question).trim(),
+options:opts,
+answer:ans,
+explanation:q.explanation?String(q.explanation).trim():"",
+source:q.source?String(q.source).trim():""
 });
 });
 return questions;
 }
-
-var HISTORY_STORAGE = "pdf2mcq_history";
+var HISTORY_STORAGE="pdf2mcq_history";
 function loadHistory(){
-try {
-var list = JSON.parse(localStorage.getItem(HISTORY_STORAGE) || "[]");
-return Array.isArray(list) ? list.filter(function(e){ return e && Array.isArray(e.questions) && e.questions.length; }) : [];
-} catch(e){ return []; }
+try{
+var list=JSON.parse(localStorage.getItem(HISTORY_STORAGE)||"[]");
+return Array.isArray(list)?list.filter(function(e){return e&&Array.isArray(e.questions)&&e.questions.length;}):[];
+}catch(e){return[];}
 }
 function saveHistoryList(list){
-list = list.slice(0, 20);
-while (list.length){
-try { localStorage.setItem(HISTORY_STORAGE, JSON.stringify(list)); return true; }
-catch(e){ if (list.length <= 1) break; list = list.slice(0, Math.max(1, Math.floor(list.length / 2))); }
+list=list.slice(0,20);
+while(list.length){
+try{localStorage.setItem(HISTORY_STORAGE,JSON.stringify(list));return true;}
+catch(e){if(list.length<=1)break;list=list.slice(0,Math.max(1,Math.floor(list.length/2)));}
 }
 return false;
 }
-function historyLabel(v){ return v ? v.charAt(0).toUpperCase() + v.slice(1) : ""; }
+function historyLabel(v){return v?v.charAt(0).toUpperCase()+v.slice(1):"";}
 function renderHistory(){
-var list = loadHistory(), box = $("historyList");
-$("clearHistoryBtn").style.display = list.length ? "" : "none";
-var hc = $("histCount"); if (hc){ hc.textContent = list.length; hc.style.display = list.length ? "" : "none"; }
-if (!list.length){
-box.innerHTML = '<div class="hist-empty">No history yet. Go to Home and generate your first quiz — it will be saved here automatically.</div>';
+var list=loadHistory(),box=$("historyList");
+$("clearHistoryBtn").style.display=list.length?"":"none";
+var hc=$("histCount");if(hc){hc.textContent=list.length;hc.style.display=list.length?"":"none";}
+if(!list.length){
+box.innerHTML='<div class="hist-empty">No history yet. Go to Home and generate your first quiz — it will be saved here automatically.</div>';
 return;
 }
-box.innerHTML = list.map(function(e){
-var when = "";
-try { when = new Date(e.ts).toLocaleString(); } catch(err){}
-var score = (e.scoreRight == null || e.scoreTotal == null) ? "Not finished yet" : "Score: " + e.scoreRight + " / " + e.scoreTotal;
-return '<div class="hist-item"><h3>' + esc(e.source || "PDF / Text") + '</h3>' +
-'<div class="hist-meta">' + esc(when) + ' · ' + e.questions.length + ' MCQs · ' + esc(historyLabel(e.language)) + ' · ' + esc(historyLabel(e.difficulty)) + ' · ' + esc(historyLabel(e.mode)) + '<br><span class="hist-score">' + esc(score) + '</span></div>' +
-'<div class="hist-actions"><button class="btn btn-soft" type="button" data-hist="reopen" data-id="' + esc(e.id) + '">Reopen / Review</button>' +
-'<button class="btn btn-ghost" type="button" data-hist="download" data-id="' + esc(e.id) + '">Download .txt</button>' +
-'<button class="btn btn-ghost" type="button" data-hist="delete" data-id="' + esc(e.id) + '">Delete</button></div></div>';
+box.innerHTML=list.map(function(e){
+var when="";
+try{when=new Date(e.ts).toLocaleString();}catch(err){}
+var ans=Array.isArray(e.answers)?e.answers.filter(function(a){return a!=null;}).length:0;
+var fin=e.finished||(e.finished==null&&e.scoreRight!=null);
+var right=e.scoreRight!=null?e.scoreRight:e.questions.filter(function(q,i){return Array.isArray(e.answers)&&e.answers[i]===q.answer;}).length;
+var score=fin?"Completed — Score: "+right+" / "+(e.scoreTotal||e.questions.length):ans?"In progress — "+ans+"/"+e.questions.length+" answered · Q"+Math.min((e.current||0)+1,e.questions.length)+" · Score so far: "+right:"Not started";
+var openLabel=fin?"Review":ans?"Resume":"Start";
+return '<div class="hist-item"><h3>'+esc(e.source||"PDF / Text")+'</h3>'+
+'<div class="hist-meta">'+esc(when)+' · '+e.questions.length+' MCQs · '+esc(historyLabel(e.language))+' · '+esc(historyLabel(e.difficulty))+' · '+esc(historyLabel(e.mode))+'<br><span class="hist-score">'+esc(score)+'</span></div>'+
+'<div class="hist-actions"><button class="btn btn-soft" type="button" data-hist="reopen" data-id="'+esc(e.id)+'">'+openLabel+'</button>'+
+'<button class="btn btn-ghost" type="button" data-hist="reattempt" data-id="'+esc(e.id)+'">Re-attempt</button>'+
+'<button class="btn btn-ghost" type="button" data-hist="download" data-id="'+esc(e.id)+'">Download .txt</button>'+
+'<button class="btn btn-ghost" type="button" data-hist="delete" data-id="'+esc(e.id)+'">Delete</button></div></div>';
 }).join("");
 }
 function saveQuizToHistory(){
-try {
-var entry = {
-id: "h" + Date.now() + Math.floor(Math.random() * 100000),
-ts: Date.now(),
-source: state.sourceName || (state.sourceKind === "text" ? "Pasted text" : "PDF / Text"),
-language: state.language, difficulty: state.difficulty, mode: state.mode,
-scoreRight: null, scoreTotal: null,
-questions: JSON.parse(JSON.stringify(state.questions))
+try{
+var entry={
+id:"h"+Date.now()+Math.floor(Math.random()*100000),
+ts:Date.now(),
+source:state.sourceName||(state.sourceKind==="text"?"Pasted text":"PDF / Text"),
+language:state.language,difficulty:state.difficulty,mode:state.mode,
+scoreRight:0,scoreTotal:state.questions.length,finished:false,current:0,updatedAt:Date.now(),
+answers:state.answers.slice(),checked:state.checked.slice(),
+questions:JSON.parse(JSON.stringify(state.questions))
 };
-state.historyId = entry.id;
-var list = loadHistory();
+state.historyId=entry.id;state.progressDirty=false;
+var list=loadHistory();
 list.unshift(entry);
 saveHistoryList(list);
 renderHistory();
-} catch(e){}
+}catch(e){}
 }
-function updateHistoryScore(right, total){
-if (!state.historyId) return;
-try {
-var list = loadHistory();
-for (var i = 0; i < list.length; i++){
-if (list[i].id === state.historyId){
-list[i].scoreRight = right; list[i].scoreTotal = total;
-list[i].questions = JSON.parse(JSON.stringify(state.questions));
-break;
+function saveProgress(fin){
+if(!state.historyId||!state.questions.length||(fin==null&&!state.progressDirty))return;
+try{
+var list=loadHistory();
+for(var i=0;i<list.length;i++)if(list[i].id===state.historyId){
+var e=list[i];
+e.answers=state.answers.slice();e.checked=state.checked.slice();e.current=state.current;e.mode=state.mode;
+if(fin!=null)e.finished=!!fin;else if(e.finished==null)e.finished=false;
+e.scoreRight=liveScore();e.scoreTotal=state.questions.length;e.updatedAt=Date.now();
+e.questions=JSON.parse(JSON.stringify(state.questions));break;
 }
+saveHistoryList(list);state.progressDirty=false;
+}catch(e){}
 }
+function updateHistoryScore(){saveProgress(true);renderHistory();}
+function reattemptHistory(id){
+var list=loadHistory(),entry=null;
+for(var i=0;i<list.length;i++)if(list[i].id===id)entry=list[i];
+if(!entry)return;
+var has=(Array.isArray(entry.answers)&&entry.answers.some(function(a){return a!=null;}))||entry.finished||entry.scoreRight!=null;
+if(has&&!confirm("Re-attempt this quiz? Your saved answers and score for this quiz will be cleared."))return;
+entry.answers=entry.questions.map(function(){return null;});
+entry.checked=entry.questions.map(function(){return false;});
+entry.current=0;entry.finished=false;entry.scoreRight=null;entry.scoreTotal=null;entry.updatedAt=Date.now();
 saveHistoryList(list);
-renderHistory();
-} catch(e){}
+if(state.histSnapshot&&state.histSnapshot.historyId===id)state.histSnapshot=null;
+if(state.homeSnapshot&&state.homeSnapshot.historyId===id){var h=state.homeSnapshot;h.answers=h.questions.map(function(){return null;});h.checked=h.questions.map(function(){return false;});h.current=0;h.quizShow=true;h.resultShow=false;h.reviewShow=false;}
+reopenHistory(id);
 }
 function captureQuiz(){
-if (!state.questions.length) return null;
-return {
-questions: JSON.parse(JSON.stringify(state.questions)),
-answers: state.answers.slice(), checked: state.checked.slice(),
-current: state.current, mode: state.mode, historyId: state.historyId,
-sourceName: state.sourceName,
-quizShow: $("quizCard").classList.contains("show"),
-resultShow: $("resultCard").classList.contains("show"),
-reviewShow: $("reviewCard").classList.contains("show"),
-scoreNum: $("scoreNum").textContent, scoreTotal: $("scoreTotal").textContent,
-scorePct: $("scorePct").textContent, scoreMsg: $("scoreMsg").textContent
+if(!state.questions.length)return null;
+return{
+questions:JSON.parse(JSON.stringify(state.questions)),
+answers:state.answers.slice(),checked:state.checked.slice(),
+current:state.current,mode:state.mode,historyId:state.historyId,
+sourceName:state.sourceName,
+quizShow:$("quizCard").classList.contains("show"),
+resultShow:$("resultCard").classList.contains("show"),
+reviewShow:$("reviewCard").classList.contains("show"),
+scoreNum:$("scoreNum").textContent,scoreTotal:$("scoreTotal").textContent,
+scorePct:$("scorePct").textContent,scoreMsg:$("scoreMsg").textContent
 };
 }
 function restoreQuiz(snap){
-if (!snap){
-state.questions = []; state.answers = []; state.checked = [];
-state.current = 0; state.historyId = "";
+if(!snap){
+state.questions=[];state.answers=[];state.checked=[];
+state.current=0;state.historyId="";state.progressDirty=false;
 $("quizCard").classList.remove("show");
 $("resultCard").classList.remove("show");
 $("reviewCard").classList.remove("show");
 return;
 }
-state.questions = JSON.parse(JSON.stringify(snap.questions));
-state.answers = snap.answers.slice(); state.checked = snap.checked.slice();
-state.current = Math.min(snap.current, state.questions.length - 1);
-state.mode = snap.mode; state.historyId = snap.historyId;
-state.sourceName = snap.sourceName;
-var pills = $("modePills").querySelectorAll(".pill");
-for (var j = 0; j < pills.length; j++) pills[j].setAttribute("aria-pressed", pills[j].getAttribute("data-mode") === state.mode ? "true" : "false");
-$("scoreNum").textContent = snap.scoreNum; $("scoreTotal").textContent = snap.scoreTotal;
-$("scorePct").textContent = snap.scorePct; $("scoreMsg").textContent = snap.scoreMsg;
-$("quizCard").classList.toggle("show", !!snap.quizShow);
-$("resultCard").classList.toggle("show", !!snap.resultShow);
-$("reviewCard").classList.toggle("show", !!snap.reviewShow);
-if (state.questions.length) renderQuestion();
-if (snap.resultShow || snap.reviewShow) buildReview();
+state.questions=JSON.parse(JSON.stringify(snap.questions));
+state.answers=snap.answers.slice();state.checked=snap.checked.slice();
+state.current=Math.min(snap.current,state.questions.length-1);
+state.mode=snap.mode;state.historyId=snap.historyId;
+state.sourceName=snap.sourceName;state.progressDirty=false;
+var pills=$("modePills").querySelectorAll(".pill");
+for(var j=0;j<pills.length;j++)pills[j].setAttribute("aria-pressed",pills[j].getAttribute("data-mode")===state.mode?"true":"false");
+$("scoreNum").textContent=snap.scoreNum;$("scoreTotal").textContent=snap.scoreTotal;
+$("scorePct").textContent=snap.scorePct;$("scoreMsg").textContent=snap.scoreMsg;
+$("quizCard").classList.toggle("show",!!snap.quizShow);
+$("resultCard").classList.toggle("show",!!snap.resultShow);
+$("reviewCard").classList.toggle("show",!!snap.reviewShow);
+if(state.questions.length)renderQuestion();
+if(snap.resultShow||snap.reviewShow)buildReview();
 }
 function moveQuizCards(slot){
 slot.appendChild($("quizCard"));
@@ -1582,372 +1418,381 @@ slot.appendChild($("resultCard"));
 slot.appendChild($("reviewCard"));
 }
 function closeHistoryPlayer(){
-if (state.quizLocation !== "history") return;
-state.histSnapshot = captureQuiz();
+if(state.quizLocation!=="history")return;
+saveProgress();
+state.histSnapshot=captureQuiz();
 moveQuizCards($("homeQuizSlot"));
-state.quizLocation = "home";
-$("historyPlayer").hidden = true;
-$("historyCard").hidden = false;
+state.quizLocation="home";
+$("historyPlayer").hidden=true;
+$("historyCard").hidden=false;
 restoreQuiz(state.homeSnapshot);
 renderHistory();
 }
 function reopenHistory(id){
-var list = loadHistory(), entry = null;
-for (var i = 0; i < list.length; i++) if (list[i].id === id) entry = list[i];
-if (!entry) return;
-if (state.quizLocation !== "history") state.homeSnapshot = captureQuiz();
+var list=loadHistory(),entry=null;
+for(var i=0;i<list.length;i++)if(list[i].id===id)entry=list[i];
+if(!entry)return;
+if(state.quizLocation!=="history")state.homeSnapshot=captureQuiz();
 moveQuizCards($("historyQuizSlot"));
-state.quizLocation = "history";
-$("historyPlayerTitle").textContent = entry.source || "History quiz";
-if (state.histSnapshot && state.histSnapshot.historyId === entry.id){
+state.quizLocation="history";
+$("historyPlayerTitle").textContent=entry.source||"History quiz";
+if(state.histSnapshot&&state.histSnapshot.historyId===entry.id){
 restoreQuiz(state.histSnapshot);
-} else {
-state.questions = JSON.parse(JSON.stringify(entry.questions));
-state.answers = state.questions.map(function(){ return null; });
-state.checked = state.questions.map(function(){ return false; });
-state.current = 0;
-state.historyId = entry.id;
-state.sourceName = entry.source || state.sourceName;
-if (entry.mode === "practice" || entry.mode === "exam"){
-state.mode = entry.mode;
-var pills = $("modePills").querySelectorAll(".pill");
-for (var j = 0; j < pills.length; j++) pills[j].setAttribute("aria-pressed", pills[j].getAttribute("data-mode") === state.mode ? "true" : "false");
+}else{
+state.questions=JSON.parse(JSON.stringify(entry.questions));
+state.answers=state.questions.map(function(_,i){var a=Array.isArray(entry.answers)?entry.answers[i]:null;return(typeof a==="number"&&a>=0&&a<4)?a:null;});
+state.checked=state.questions.map(function(_,i){return Array.isArray(entry.checked)?!!entry.checked[i]:state.answers[i]!=null;});
+state.current=Math.max(0,Math.min(entry.current||0,state.questions.length-1));
+state.historyId=entry.id;state.progressDirty=false;
+state.sourceName=entry.source||state.sourceName;
+if(entry.mode==="practice"||entry.mode==="exam"){
+state.mode=entry.mode;
+var pills=$("modePills").querySelectorAll(".pill");
+for(var j=0;j<pills.length;j++)pills[j].setAttribute("aria-pressed",pills[j].getAttribute("data-mode")===state.mode?"true":"false");
 }
-$("resultCard").classList.remove("show");
-$("reviewCard").classList.remove("show");
-$("quizCard").classList.add("show");
+var fin=entry.finished||(entry.finished==null&&entry.scoreRight!=null);
 renderQuestion();
+if(fin){
+var right=entry.scoreRight!=null?entry.scoreRight:liveScore(),total=entry.scoreTotal||state.questions.length,pct=total?Math.round(right/total*100):0;
+$("scoreNum").textContent=right;$("scoreTotal").textContent=total;$("scorePct").textContent=pct+"%";
+$("scoreMsg").textContent=pct>=70?"Good score. Review the questions you got wrong below.":pct>=40?"You need a little more revision. Read the explanations, then re-attempt.":"Read your notes first, then re-attempt this test.";
+$("quizCard").classList.remove("show");$("resultCard").classList.add("show");$("reviewCard").classList.add("show");buildReview();
+}else{
+$("resultCard").classList.remove("show");$("reviewCard").classList.remove("show");$("quizCard").classList.add("show");
 }
-$("historyCard").hidden = true;
-$("historyPlayer").hidden = false;
+}
+$("historyCard").hidden=true;
+$("historyPlayer").hidden=false;
 showView("history");
-window.scrollTo({ top: 0, behavior: "smooth" });
+window.scrollTo({top:0,behavior:"smooth"});
 }
-$("backToHistoryBtn").addEventListener("click", function(){
+$("backToHistoryBtn").addEventListener("click",function(){
 closeHistoryPlayer();
-window.scrollTo({ top: 0, behavior: "smooth" });
+window.scrollTo({top:0,behavior:"smooth"});
 });
-$("historyList").addEventListener("click", function(ev){
-var btn = ev.target.closest ? ev.target.closest("[data-hist]") : null;
-if (!btn) return;
-var id = btn.getAttribute("data-id"), act = btn.getAttribute("data-hist");
-if (act === "reopen") reopenHistory(id);
-else if (act === "delete"){
-saveHistoryList(loadHistory().filter(function(e){ return e.id !== id; }));
-if (state.historyId === id) state.historyId = "";
-if (state.histSnapshot && state.histSnapshot.historyId === id) state.histSnapshot = null;
-if (state.homeSnapshot && state.homeSnapshot.historyId === id) state.homeSnapshot.historyId = "";
+$("histReattemptBtn").addEventListener("click",function(){reattemptHistory(state.historyId);});
+$("historyList").addEventListener("click",function(ev){
+var btn=ev.target.closest?ev.target.closest("[data-hist]"):null;
+if(!btn)return;
+var id=btn.getAttribute("data-id"),act=btn.getAttribute("data-hist");
+if(act==="reopen")reopenHistory(id);
+else if(act==="reattempt")reattemptHistory(id);
+else if(act==="delete"){
+saveHistoryList(loadHistory().filter(function(e){return e.id!==id;}));
+if(state.historyId===id){state.historyId="";state.progressDirty=false;}
+if(state.histSnapshot&&state.histSnapshot.historyId===id)state.histSnapshot=null;
+if(state.homeSnapshot&&state.homeSnapshot.historyId===id)state.homeSnapshot.historyId="";
 renderHistory();
-} else if (act === "download"){
-var list = loadHistory();
-for (var i = 0; i < list.length; i++) if (list[i].id === id) downloadSet(list[i].questions, list[i].source);
+}else if(act==="download"){
+var list=loadHistory();
+for(var i=0;i<list.length;i++)if(list[i].id===id)downloadSet(list[i].questions,list[i].source);
 }
 });
-$("clearHistoryBtn").addEventListener("click", function(){
-if (!confirm("Clear all quiz history saved in this browser?")) return;
-try { localStorage.removeItem(HISTORY_STORAGE); } catch(e){}
-state.historyId = ""; state.histSnapshot = null;
-if (state.homeSnapshot) state.homeSnapshot.historyId = "";
+$("clearHistoryBtn").addEventListener("click",function(){
+if(!confirm("Clear all quiz history saved in this browser?"))return;
+try{localStorage.removeItem(HISTORY_STORAGE);}catch(e){}
+state.historyId="";state.progressDirty=false;state.histSnapshot=null;
+if(state.homeSnapshot)state.homeSnapshot.historyId="";
 renderHistory();
 });
 function generate(){
-if (state.generating) return;
-if (state.quizLocation === "history") closeHistoryPlayer();
-if (!state.sourceKind){
-setStatus($("genStatus"), "First upload a PDF or paste text in step 2.", "err");
-$("sourceCard").scrollIntoView({ behavior: "smooth", block: "start" });
+if(state.generating)return;
+if(state.quizLocation==="history")closeHistoryPlayer();
+if(!state.sourceKind){
+setStatus($("genStatus"),"First upload a PDF or paste text in step 2.","err");
+$("sourceCard").scrollIntoView({behavior:"smooth",block:"start"});
 return;
 }
-var geminiKey = getKey();
-var groqKey = getGroqKey();
-if (!state.routeOverride) autoRouteProvider();
-if (state.provider === "gemini" && !geminiKey && groqKey) setProvider("groq", true);
-if (state.provider === "groq" && !groqKey && geminiKey) setProvider("gemini", true);
-if (!geminiKey && !groqKey){
-setStatus($("genStatus"), "First add your free API key in step 1 — Gemini or Groq, either one. The AI cannot create MCQs without a key.", "err");
+var geminiKey=getKey();
+var groqKey=getGroqKey();
+if(!state.routeOverride)autoRouteProvider();
+if(state.provider==="gemini"&&!geminiKey&&groqKey)setProvider("groq",true);
+if(state.provider==="groq"&&!groqKey&&geminiKey)setProvider("gemini",true);
+if(!geminiKey&&!groqKey){
+setStatus($("genStatus"),"First add your free API key in step 1 — Gemini or Groq, either one. The AI cannot create MCQs without a key.","err");
 setKeyCollapsed(false);
-$("keyCard").scrollIntoView({ behavior: "smooth", block: "start" });
-$(state.provider === "groq" ? "groqApiKey" : "apiKey").focus();
+$("keyCard").scrollIntoView({behavior:"smooth",block:"start"});
+$(state.provider==="groq"?"groqApiKey":"apiKey").focus();
 return;
 }
-state.generating = true;
-var btn = $("generateBtn");
-btn.disabled = true;
-btn.textContent = "Creating AI MCQs…";
-var bar = $("genProgress");
-bar.classList.add("show", "indet");
-var started = Date.now();
-var timer = setInterval(function(){
-var sec = Math.round((Date.now() - started) / 1000);
+state.generating=true;
+var btn=$("generateBtn");
+btn.disabled=true;
+btn.textContent="Creating AI MCQs…";
+var bar=$("genProgress");
+bar.classList.add("show","indet");
+var started=Date.now();
+var timer=setInterval(function(){
+var sec=Math.round((Date.now()-started)/1000);
 setStatus($("genStatus"),
-state.genNote + " (" + sec + "s elapsed — please do not close the page.)",
+state.genNote+" ("+sec+"s elapsed — please do not close the page.)",
 "info");
-}, 1000);
-if (needsVisualReading() && state.provider === "gemini")
-setGenNote("This is a scanned / OCR-needed PDF — sending it straight to Gemini, skipping OCR. Creating " + state.wantCount + " MCQs…");
-else if (needsVisualReading())
-setGenNote("This is a scanned / OCR-needed PDF, but " + (geminiKey ? "Groq is selected" : "there is no Gemini key") + " — so the slow scan (OCR) will run. For the fast path, add a Gemini key and choose Gemini.");
-else if (state.provider === "groq")
-setGenNote("This is a text PDF — Groq is running first (fast). Creating " + state.wantCount + " MCQs…");
+},1000);
+if(needsVisualReading()&&state.provider==="gemini")
+setGenNote("This is a scanned / OCR-needed PDF — sending it straight to Gemini, skipping OCR. Creating "+state.wantCount+" MCQs…");
+else if(needsVisualReading())
+setGenNote("This is a scanned / OCR-needed PDF, but "+(geminiKey?"Groq is selected":"there is no Gemini key")+" — so the slow scan (OCR) will run. For the fast path, add a Gemini key and choose Gemini.");
+else if(state.provider==="groq")
+setGenNote("This is a text PDF — Groq is running first (fast). Creating "+state.wantCount+" MCQs…");
 else
-setGenNote("Gemini is reading the PDF and creating " + state.wantCount + " MCQs…");
+setGenNote("Gemini is reading the PDF and creating "+state.wantCount+" MCQs…");
 var work;
-if (state.provider === "groq"){
-work = groqGenerate(groqKey).catch(function(err){
-if (geminiKey){
+if(state.provider==="groq"){
+work=groqGenerate(groqKey).catch(function(err){
+if(geminiKey){
 setGenNote("Groq did not work — now creating MCQs with the Gemini backup…");
 return geminiGenerate(geminiKey).catch(function(gerr){
-throw new Error("Groq: " + errText(err) + " The Gemini backup also failed: " + errText(gerr));
+throw new Error("Groq: "+errText(err)+" The Gemini backup also failed: "+errText(gerr));
 });
 }
 throw err;
 });
-} else {
-work = geminiGenerate(geminiKey).catch(function(err){
-if (groqKey && (hasUsableText() || canRenderPages())){
-var why = err.status === 404 ? "No Gemini model was found on this key"
-: err.status === 429 ? "Gemini quota has been reached"
-: "Gemini did not work";
-setGenNote(why + (needsVisualReading() ? " — the Groq scan (OCR) backup will run now, which takes time…" : " — now creating MCQs with the Groq backup…"));
+}else{
+work=geminiGenerate(geminiKey).catch(function(err){
+if(groqKey&&(hasUsableText()||canRenderPages())){
+var why=err.status===404?"No Gemini model was found on this key"
+:err.status===429?"Gemini quota has been reached"
+:"Gemini did not work";
+setGenNote(why+(needsVisualReading()?" — the Groq scan (OCR) backup will run now, which takes time…":" — now creating MCQs with the Groq backup…"));
 return groqGenerate(groqKey).catch(function(gerr){
-throw new Error("Gemini: " + errText(err) + " The Groq backup also failed: " + errText(gerr));
+throw new Error("Gemini: "+errText(err)+" The Groq backup also failed: "+errText(gerr));
 });
 }
-if (groqKey)
-err.message = errText(err) + " For the Groq backup, upload the PDF again (after refreshing the page) so its pages can be read.";
-else if (!groqKey && isModelError(err))
-err.message = errText(err) + " Also add a Groq key in step 1 as a backup — then, if Gemini fails, MCQs will be created with Groq automatically.";
+if(groqKey)
+err.message=errText(err)+" For the Groq backup, upload the PDF again (after refreshing the page) so its pages can be read.";
+else if(!groqKey&&isModelError(err))
+err.message=errText(err)+" Also add a Groq key in step 1 as a backup — then, if Gemini fails, MCQs will be created with Groq automatically.";
 throw err;
 });
 }
 work.then(function(questions){
 clearInterval(timer);
-state.generating = false;
-btn.disabled = false;
-btn.textContent = "Generate MCQs with AI";
-bar.classList.remove("show", "indet");
-if (questions.length < 4){
-setStatus($("genStatus"), "The AI created only " + questions.length + " valid MCQs. Try a PDF with more pages, or a smaller MCQ count.", "err");
+state.generating=false;
+btn.disabled=false;
+btn.textContent="Generate MCQs with AI";
+bar.classList.remove("show","indet");
+if(questions.length<4){
+setStatus($("genStatus"),"The AI created only "+questions.length+" valid MCQs. Try a PDF with more pages, or a smaller MCQ count.","err");
 return;
 }
-state.questions = questions.slice(0, state.wantCount);
-state.answers = state.questions.map(function(){ return null; });
-state.checked = state.questions.map(function(){ return false; });
-state.current = 0;
-if (state.questions.length < state.wantCount){
+state.questions=questions.slice(0,state.wantCount);
+state.answers=state.questions.map(function(){return null;});
+state.checked=state.questions.map(function(){return false;});
+state.current=0;
+if(state.questions.length<state.wantCount){
 setStatus($("genStatus"),
-"Note: " + state.questions.length + " MCQs were created (" + state.wantCount + " requested) — that is all the content this PDF had. Model: " + state.usedModel,
+"Note: "+state.questions.length+" MCQs were created ("+state.wantCount+" requested) — that is all the content this PDF had. Model: "+state.usedModel,
 "info");
-} else {
-setStatus($("genStatus"), state.questions.length + " MCQs are ready. Model: " + state.usedModel, "ok");
+}else{
+setStatus($("genStatus"),state.questions.length+" MCQs are ready. Model: "+state.usedModel,"ok");
 }
 saveQuizToHistory();
 $("resultCard").classList.remove("show");
 $("reviewCard").classList.remove("show");
 $("quizCard").classList.add("show");
 renderQuestion();
-$("quizCard").scrollIntoView({ behavior: "smooth", block: "start" });
+$("quizCard").scrollIntoView({behavior:"smooth",block:"start"});
 }).catch(function(err){
 clearInterval(timer);
-state.generating = false;
-btn.disabled = false;
-btn.textContent = "Generate MCQs with AI";
-bar.classList.remove("show", "indet");
-var msg = err && err.message ? err.message : "Something went wrong. Please try again.";
-if (err instanceof TypeError)
-msg = "Check your internet connection — the request did not reach Google, or the PDF is too large.";
-setStatus($("genStatus"), msg, "err");
+state.generating=false;
+btn.disabled=false;
+btn.textContent="Generate MCQs with AI";
+bar.classList.remove("show","indet");
+var msg=err&&err.message?err.message:"Something went wrong. Please try again.";
+if(err instanceof TypeError)
+msg="Check your internet connection — the request did not reach Google, or the PDF is too large.";
+setStatus($("genStatus"),msg,"err");
 });
 }
-$("generateBtn").addEventListener("click", generate);
-$("moreBtn").addEventListener("click", function(){
-$("settingsCard").scrollIntoView({ behavior: "smooth", block: "start" });
+$("generateBtn").addEventListener("click",generate);
+$("moreBtn").addEventListener("click",function(){
+$("settingsCard").scrollIntoView({behavior:"smooth",block:"start"});
 generate();
 });
-var LETTERS = ["A", "B", "C", "D"];
+var LETTERS=["A","B","C","D"];
 function liveScore(){
-var right = 0;
-state.questions.forEach(function(q, i){
-if (state.answers[i] === q.answer) right++;
+var right=0;
+state.questions.forEach(function(q,i){
+if(state.answers[i]===q.answer)right++;
 });
 return right;
 }
 function renderQuestion(){
-var i = state.current, q = state.questions[i], total = state.questions.length;
-$("qCount").textContent = "Question " + (i + 1) + " / " + total;
-$("qBarFill").style.width = Math.round(((i + 1) / total) * 100) + "%";
-$("qType").textContent = q.type + (state.mode === "practice" ? " · PRACTICE" : " · EXAM MODE");
-$("qText").textContent = q.question;
-$("liveScore").textContent = state.mode === "practice"
-? "Score: " + liveScore() + " correct"
-: "Answered: " + state.answers.filter(function(a){ return a !== null; }).length + " / " + total;
-var optsBox = $("qOpts");
-optsBox.innerHTML = "";
-var locked = state.mode === "practice" && state.checked[i];
-q.options.forEach(function(opt, oi){
-var b = document.createElement("button");
-b.type = "button";
-b.className = "opt";
-b.innerHTML = '<span class="letter">' + LETTERS[oi] + '</span><span>' + esc(opt) + "</span>";
-if (state.answers[i] === oi) b.classList.add("selected");
-if (locked){
-b.disabled = true;
-if (oi === q.answer) b.classList.add("correct");
-else if (state.answers[i] === oi) b.classList.add("wrong");
+var i=state.current,q=state.questions[i],total=state.questions.length;
+$("qCount").textContent="Question "+(i+1)+" / "+total;
+$("qBarFill").style.width=Math.round(((i+1)/total)*100)+"%";
+$("qType").textContent=q.type+(state.mode==="practice"?" · PRACTICE":" · EXAM MODE");
+$("qText").textContent=q.question;
+$("liveScore").textContent=state.mode==="practice"
+?"Score: "+liveScore()+" correct"
+:"Answered: "+state.answers.filter(function(a){return a!==null;}).length+" / "+total;
+var optsBox=$("qOpts");
+optsBox.innerHTML="";
+var locked=state.mode==="practice"&&state.checked[i];
+q.options.forEach(function(opt,oi){
+var b=document.createElement("button");
+b.type="button";
+b.className="opt";
+b.innerHTML='<span class="letter">'+LETTERS[oi]+'</span><span>'+esc(opt)+"</span>";
+if(state.answers[i]===oi)b.classList.add("selected");
+if(locked){
+b.disabled=true;
+if(oi===q.answer)b.classList.add("correct");
+else if(state.answers[i]===oi)b.classList.add("wrong");
 }
-b.addEventListener("click", function(){ selectOption(oi); });
+b.addEventListener("click",function(){selectOption(oi);});
 optsBox.appendChild(b);
 });
-var ex = $("qExplain");
-if (state.mode === "practice" && state.checked[i]){
-var right = state.answers[i] === q.answer;
-var html = right
-? "<b>Correct!</b> "
-: "<b>Incorrect.</b> Correct answer: <b>" + esc(LETTERS[q.answer]) + " — " + esc(q.options[q.answer]) + "</b><br>";
-if (q.explanation) html += esc(q.explanation);
-if (q.source) html += '<br><span style="color:var(--muted)">Source: ' + esc(q.source) + "</span>";
-ex.innerHTML = html;
+var ex=$("qExplain");
+if(state.mode==="practice"&&state.checked[i]){
+var right=state.answers[i]===q.answer;
+var html=right
+?"<b>Correct!</b> "
+:"<b>Incorrect.</b> Correct answer: <b>"+esc(LETTERS[q.answer])+" — "+esc(q.options[q.answer])+"</b><br>";
+if(q.explanation)html+=esc(q.explanation);
+if(q.source)html+='<br><span style="color:var(--muted)">Source: '+esc(q.source)+"</span>";
+ex.innerHTML=html;
 ex.classList.add("show");
-} else {
+}else{
 ex.classList.remove("show");
-ex.innerHTML = "";
+ex.innerHTML="";
 }
-$("prevBtn").disabled = i === 0;
-$("prevBtn").style.opacity = i === 0 ? ".45" : "1";
-var isLast = i === total - 1;
-$("nextBtn").style.display = isLast ? "none" : "";
-$("submitBtn").style.display = isLast ? "" : "none";
+$("prevBtn").disabled=i===0;
+$("prevBtn").style.opacity=i===0?".45":"1";
+var isLast=i===total-1;
+$("nextBtn").style.display=isLast?"none":"";
+$("submitBtn").style.display=isLast?"":"none";
 renderDots();
 }
 function selectOption(oi){
-var i = state.current;
-if (state.mode === "practice" && state.checked[i]) return;
-state.answers[i] = oi;
-if (state.mode === "practice") state.checked[i] = true;
-renderQuestion();
+var i=state.current;
+if(state.mode==="practice"&&state.checked[i])return;
+state.answers[i]=oi;
+if(state.mode==="practice")state.checked[i]=true;
+renderQuestion();state.progressDirty=true;saveProgress();
 }
 function renderDots(){
-var box = $("qDots");
-box.innerHTML = "";
-state.questions.forEach(function(q, i){
-var d = document.createElement("button");
-d.type = "button";
-d.className = "dot";
-d.textContent = i + 1;
-d.setAttribute("aria-label", "Go to question " + (i + 1));
-if (i === state.current) d.classList.add("cur");
-if (state.mode === "practice" && state.checked[i]){
-d.classList.add(state.answers[i] === q.answer ? "right" : "bad");
-} else if (state.answers[i] !== null){
+var box=$("qDots");
+box.innerHTML="";
+state.questions.forEach(function(q,i){
+var d=document.createElement("button");
+d.type="button";
+d.className="dot";
+d.textContent=i+1;
+d.setAttribute("aria-label","Go to question "+(i+1));
+if(i===state.current)d.classList.add("cur");
+if(state.mode==="practice"&&state.checked[i]){
+d.classList.add(state.answers[i]===q.answer?"right":"bad");
+}else if(state.answers[i]!==null){
 d.classList.add("answered");
 }
-d.addEventListener("click", function(){ state.current = i; renderQuestion(); });
+d.addEventListener("click",function(){state.current=i;renderQuestion();state.progressDirty=true;saveProgress();});
 box.appendChild(d);
 });
 }
-$("prevBtn").addEventListener("click", function(){
-if (state.current > 0){ state.current--; renderQuestion(); }
+$("prevBtn").addEventListener("click",function(){
+if(state.current>0){state.current--;renderQuestion();state.progressDirty=true;saveProgress();}
 });
-$("nextBtn").addEventListener("click", function(){
-if (state.current < state.questions.length - 1){ state.current++; renderQuestion(); }
+$("nextBtn").addEventListener("click",function(){
+if(state.current<state.questions.length-1){state.current++;renderQuestion();state.progressDirty=true;saveProgress();}
 });
-$("submitBtn").addEventListener("click", showResult);
+$("submitBtn").addEventListener("click",showResult);
 function showResult(){
-var total = state.questions.length, right = liveScore();
-var pct = Math.round((right / total) * 100);
-$("scoreNum").textContent = right;
-$("scoreTotal").textContent = total;
-$("scorePct").textContent = pct + "%";
+var total=state.questions.length,right=liveScore();
+var pct=Math.round((right/total)*100);
+$("scoreNum").textContent=right;
+$("scoreTotal").textContent=total;
+$("scorePct").textContent=pct+"%";
 var msg;
-if (pct >= 90) msg = "Excellent! This chapter is almost mastered. Just review the points you got wrong.";
-else if (pct >= 70) msg = "Good score. Review the questions you got wrong below and read their explanations — those are your weak points.";
-else if (pct >= 40) msg = "You need a little more revision. First read all the explanations in the review, then take the test again.";
-else msg = "This chapter is not ready yet — read your notes first, then retake this test in Practice mode. Every answer includes a reason.";
-$("scoreMsg").textContent = msg;
-updateHistoryScore(right, total);
+if(pct>=90)msg="Excellent! This chapter is almost mastered. Just review the points you got wrong.";
+else if(pct>=70)msg="Good score. Review the questions you got wrong below and read their explanations — those are your weak points.";
+else if(pct>=40)msg="You need a little more revision. First read all the explanations in the review, then take the test again.";
+else msg="This chapter is not ready yet — read your notes first, then retake this test in Practice mode. Every answer includes a reason.";
+$("scoreMsg").textContent=msg;
+updateHistoryScore(right,total);
 $("step3").classList.add("done");
 $("quizCard").classList.remove("show");
 $("resultCard").classList.add("show");
 buildReview();
-$("resultCard").scrollIntoView({ behavior: "smooth", block: "start" });
+$("resultCard").scrollIntoView({behavior:"smooth",block:"start"});
 }
 function buildReview(){
-var list = $("reviewList");
-list.innerHTML = "";
-state.questions.forEach(function(q, i){
-var div = document.createElement("div");
-div.className = "rev-item";
-var yours = state.answers[i];
-var yoursHtml = yours === null
-? '<p class="yours bad">Your answer: (no answer selected)</p>'
-: '<p class="yours ' + (yours === q.answer ? "good" : "bad") + '">Your answer: ' + LETTERS[yours] + ". " + esc(q.options[yours]) + (yours === q.answer ? " ✓" : " ✗") + "</p>";
-div.innerHTML =
-'<p class="rq">Q' + (i + 1) + ". " + esc(q.question) + "</p>" +
-yoursHtml +
-'<p class="right-ans">Correct answer: ' + LETTERS[q.answer] + ". " + esc(q.options[q.answer]) + "</p>" +
-(q.explanation ? '<p class="src">' + esc(q.explanation) + "</p>" : "") +
-(q.source ? '<p class="src">Source: ' + esc(q.source) + "</p>" : "");
+var list=$("reviewList");
+list.innerHTML="";
+state.questions.forEach(function(q,i){
+var div=document.createElement("div");
+div.className="rev-item";
+var yours=state.answers[i];
+var yoursHtml=yours===null
+?'<p class="yours bad">Your answer: (no answer selected)</p>'
+:'<p class="yours '+(yours===q.answer?"good":"bad")+'">Your answer: '+LETTERS[yours]+". "+esc(q.options[yours])+(yours===q.answer?" ✓":" ✗")+"</p>";
+div.innerHTML=
+'<p class="rq">Q'+(i+1)+". "+esc(q.question)+"</p>"+
+yoursHtml+
+'<p class="right-ans">Correct answer: '+LETTERS[q.answer]+". "+esc(q.options[q.answer])+"</p>"+
+(q.explanation?'<p class="src">'+esc(q.explanation)+"</p>":"")+
+(q.source?'<p class="src">Source: '+esc(q.source)+"</p>":"");
 list.appendChild(div);
 });
 }
-$("reviewBtn").addEventListener("click", function(){
+$("reviewBtn").addEventListener("click",function(){
 $("reviewCard").classList.add("show");
-$("reviewCard").scrollIntoView({ behavior: "smooth", block: "start" });
+$("reviewCard").scrollIntoView({behavior:"smooth",block:"start"});
 });
-$("retryBtn").addEventListener("click", function(){
-state.questions = shuffle(state.questions).map(function(q){
-var order = shuffle(q.options.map(function(_, i){ return i; }));
-var newOpts = order.map(function(oi){ return q.options[oi]; });
-return {
-type: q.type, question: q.question, options: newOpts,
-answer: newOpts.indexOf(q.options[q.answer]),
-explanation: q.explanation, source: q.source
+$("retryBtn").addEventListener("click",function(){
+state.questions=shuffle(state.questions).map(function(q){
+var order=shuffle(q.options.map(function(_,i){return i;}));
+var newOpts=order.map(function(oi){return q.options[oi];});
+return{
+type:q.type,question:q.question,options:newOpts,
+answer:newOpts.indexOf(q.options[q.answer]),
+explanation:q.explanation,source:q.source
 };
 });
-state.answers = state.questions.map(function(){ return null; });
-state.checked = state.questions.map(function(){ return false; });
-state.current = 0;
+state.answers=state.questions.map(function(){return null;});
+state.checked=state.questions.map(function(){return false;});
+state.current=0;state.progressDirty=true;saveProgress(false);
 $("resultCard").classList.remove("show");
 $("reviewCard").classList.remove("show");
 $("quizCard").classList.add("show");
 renderQuestion();
-$("quizCard").scrollIntoView({ behavior: "smooth", block: "start" });
+$("quizCard").scrollIntoView({behavior:"smooth",block:"start"});
 });
-$("newTestBtn").addEventListener("click", function(){
+$("newTestBtn").addEventListener("click",function(){
 $("resultCard").classList.remove("show");
 $("reviewCard").classList.remove("show");
-$("sourceCard").scrollIntoView({ behavior: "smooth", block: "start" });
+$("sourceCard").scrollIntoView({behavior:"smooth",block:"start"});
 });
-$("backTopBtn").addEventListener("click", function(){ window.scrollTo({ top: 0, behavior: "smooth" }); });
-function downloadSet(questions, sourceName){
-var lines = [];
-lines.push("MCQ TEST (AI) — Source: " + (sourceName || "PDF / Text"));
-lines.push("Total Questions: " + questions.length);
+$("backTopBtn").addEventListener("click",function(){window.scrollTo({top:0,behavior:"smooth"});});
+function downloadSet(questions,sourceName){
+var lines=[];
+lines.push("MCQ TEST (AI) — Source: "+(sourceName||"PDF / Text"));
+lines.push("Total Questions: "+questions.length);
 lines.push("========================================");
 lines.push("");
-questions.forEach(function(q, i){
-lines.push("Q" + (i + 1) + ". " + q.question);
-q.options.forEach(function(o, oi){ lines.push("   " + LETTERS[oi] + ") " + o); });
+questions.forEach(function(q,i){
+lines.push("Q"+(i+1)+". "+q.question);
+q.options.forEach(function(o,oi){lines.push("   "+LETTERS[oi]+") "+o);});
 lines.push("");
 });
 lines.push("========================================");
 lines.push("ANSWER KEY");
 lines.push("========================================");
-questions.forEach(function(q, i){
-lines.push("Q" + (i + 1) + ": " + LETTERS[q.answer] + ") " + q.options[q.answer]);
-if (q.explanation) lines.push("    " + q.explanation);
+questions.forEach(function(q,i){
+lines.push("Q"+(i+1)+": "+LETTERS[q.answer]+") "+q.options[q.answer]);
+if(q.explanation)lines.push("    "+q.explanation);
 });
-var blob = new Blob(["﻿" + lines.join("\n")], { type: "text/plain;charset=utf-8" });
-var a = document.createElement("a");
-a.href = URL.createObjectURL(blob);
-a.download = "mcq-test.txt";
+var blob=new Blob(["﻿"+lines.join("\n")],{type:"text/plain;charset=utf-8"});
+var a=document.createElement("a");
+a.href=URL.createObjectURL(blob);
+a.download="mcq-test.txt";
 document.body.appendChild(a);
 a.click();
-setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 400);
+setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},400);
 }
-function downloadMCQs(){ downloadSet(state.questions, state.sourceName); }
-$("downloadBtn").addEventListener("click", downloadMCQs);
-$("downloadBtn2").addEventListener("click", downloadMCQs);
+function downloadMCQs(){downloadSet(state.questions,state.sourceName);}
+$("downloadBtn").addEventListener("click",downloadMCQs);
+$("downloadBtn2").addEventListener("click",downloadMCQs);
 renderHistory();
 })();
 </script>
